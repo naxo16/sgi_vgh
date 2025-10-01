@@ -42,13 +42,15 @@ $RECYCLE.BIN/
 # These should never be under version control,
 # as it poses a security risk.
 .env
+.env.local
+.env.production
+.env.development
+.env.testing
 .vagrant
 Vagrantfile
 env
-.env.local
 /env/
 env/
-/env
 
 #-------------------------
 # Temporary Files
@@ -126,6 +128,8 @@ _modules/*
 
 # Visual Studio Code
 .vscode/
+.history/
+*.code-workspace
 
 /results/
 /phpunit*.xml
@@ -174,9 +178,118 @@ Desktop.ini
 *.old
 
 # =====================================
+# ARCHIVOS CRÍTICOS DE SEGURIDAD
+# =====================================
+
+# Configuraciones de base de datos con credenciales
+app/Config/Database.php.local
+app/Config/Database.php.production
+database_config.php
+db_config.php
+config/database.php
+
+# Archivos de configuración con claves secretas
+app/Config/Encryption.php.local
+app/Config/App.php.local
+encryption_keys.txt
+secret_keys.txt
+api_keys.txt
+
+# Certificados SSL y claves privadas
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+ssl/
+certificates/
+
+# Archivos de sesión y cookies
+cookies.txt
+session_data/
+*.session
+
+# Backups de base de datos (pueden contener datos sensibles)
+*.sql
+*.dump
+*.backup
+backups/
+database_backups/
+db_backup_*
+
+# Archivos de configuración del servidor
+.htaccess.local
+.htaccess.production
+apache_config/
+nginx_config/
+server_config/
+
+# Archivos de migración con datos sensibles
+app/Database/Migrations/*_sensitive_*
+app/Database/Seeds/*_production_*
+
+# Archivos de logs que pueden contener información sensible
+error.log
+access.log
+debug.log
+application.log
+
+# Archivos temporales de uploads
+uploads/temp/
+temp_uploads/
+user_uploads/
+
+# Archivos de cache que pueden contener datos sensibles
+cache/
+*.cache
+
+# Archivos de configuración de herramientas de desarrollo
+.env.example.local
+docker-compose.override.yml
+vagrant_config/
+
+# Archivos de pruebas con datos reales
+test_data/
+sample_data/
+production_data/
+
+# =====================================
 # PostgreSQL
 # =====================================
 
-# No versionar backups de base de datos locales
+# Archivos de configuración de PostgreSQL
+postgresql.conf
+pg_hba.conf
+pg_ident.conf
+
+# Dumps y backups de PostgreSQL
 *.sql
 *.dump
+*.backup
+pg_dump_*
+database_dump_*
+
+# =====================================
+# XAMPP / WAMP / MAMP
+# =====================================
+
+# Configuraciones locales de XAMPP
+xampp/
+htdocs/
+apache/
+mysql/
+php/
+
+# =====================================
+# Archivos específicos del proyecto VGH
+# =====================================
+
+# Archivos de configuración específicos del entorno
+vgh_config.php
+production_settings.php
+local_settings.php
+
+# Archivos con datos de prueba reales
+real_data/
+production_backup/
+client_data/

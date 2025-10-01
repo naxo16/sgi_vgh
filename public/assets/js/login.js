@@ -46,23 +46,33 @@ loginForm.addEventListener('submit', function(e) {
   // Mostrar estado de carga
   loginBtn.classList.add('loading');
   
-  // Simular delay de autenticación
-  setTimeout(() => {
-    if (usuario === 'admin' && clave === '1234') {
+  // Enviar datos al servidor usando fetch
+  fetch('/vgh_sgi/authenticate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: `usuario=${encodeURIComponent(usuario)}&clave=${encodeURIComponent(clave)}`
+  })
+  .then(response => response.json())
+  .then(data => {
+    loginBtn.classList.remove('loading');
+    
+    if (data.success) {
       // Login exitoso
       loginBtn.innerHTML = `
         <i class="fas fa-check me-2"></i>
-        ¡Acceso Autorizado!
+        ${data.message}
       `;
       loginBtn.style.background = 'linear-gradient(135deg, #27AE60 0%, #2ECC71 100%)';
       
       // Redirect después de animación
       setTimeout(() => {
-        window.location.href = 'menu.php';
+        window.location.href = data.redirect;
       }, 1500);
     } else {
       // Login fallido
-      loginBtn.classList.remove('loading');
+      errorMessage.textContent = data.message;
       errorMessage.style.display = 'flex';
       
       // Animar campos con error
@@ -73,10 +83,15 @@ loginForm.addEventListener('submit', function(e) {
       setTimeout(() => {
         document.getElementById('usuario').style.borderColor = '#e9ecef';
         document.getElementById('clave').style.borderColor = '#e9ecef';
-        errorMessage.style.display = 'none';
-      }, 4000);
+      }, 3000);
     }
-  }, 1500);
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    loginBtn.classList.remove('loading');
+    errorMessage.textContent = 'Error de conexión. Intenta nuevamente.';
+    errorMessage.style.display = 'flex';
+  });
 });
 
 // Efectos de focus mejorados

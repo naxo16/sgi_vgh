@@ -39,6 +39,9 @@ function showSection(section) {
         case 'labors':
             window.location.href = 'registro-labores.php';
             break;
+        case 'users':
+            window.location.href = '/vgh_sgi/usuarios';
+            break;
         case 'dashboard':
         default:
             // Stay on current page for dashboard
