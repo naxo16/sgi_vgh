@@ -32,15 +32,23 @@ function showSection(section) {
     }
     
     // Handle navigation based on section
+    // Resolve base URL (injected by server). Fallback to root if missing.
+    const base = (typeof window !== 'undefined' && window.BASE_URL) ? window.BASE_URL : '';
     switch(section) {
         case 'workers':
-            window.location.href = 'registro-trabajadores.php';
+            window.location.href = base + '/personal';
             break;
         case 'labors':
-            window.location.href = 'registro-labores.php';
+            window.location.href = base + '/labores';
             break;
         case 'users':
-            window.location.href = '/vgh_sgi/usuarios';
+            window.location.href = base + '/usuarios';
+            break;
+        case 'supplies':
+            window.location.href = base + '/insumos';
+            break;
+        case 'reports':
+            window.location.href = base + '/reportes';
             break;
         case 'dashboard':
         default:

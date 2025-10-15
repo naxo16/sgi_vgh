@@ -1,136 +1,140 @@
-const loginForm = document.getElementById('loginForm');
-const loginBtn = document.getElementById('loginBtn');
-const errorMessage = document.getElementById('errorMessage');
-
-// Efectos de entrada diferidos
 document.addEventListener('DOMContentLoaded', function() {
-  // Animar elementos del formulario
-  const formGroups = document.querySelectorAll('.form-group');
-  formGroups.forEach((group, index) => {
-    group.style.opacity = '0';
-    group.style.transform = 'translateY(20px)';
-    setTimeout(() => {
-      group.style.transition = 'all 0.5s ease';
-      group.style.opacity = '1';
-      group.style.transform = 'translateY(0)';
-    }, 500 + (index * 150));
-  });
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const errorMessage = document.getElementById('errorMessage');
+    const usuarioInput = document.getElementById('usuario');
+    const claveInput = document.getElementById('clave');
 
-  // Animar botón de login
-  setTimeout(() => {
-    loginBtn.style.opacity = '1';
-    loginBtn.style.transform = 'translateY(0)';
-  }, 1000);
-});
-
-// Inicializar estilos
-const formGroups = document.querySelectorAll('.form-group');
-formGroups.forEach(group => {
-  group.style.opacity = '0';
-  group.style.transform = 'translateY(20px)';
-});
-loginBtn.style.opacity = '0';
-loginBtn.style.transform = 'translateY(20px)';
-loginBtn.style.transition = 'all 0.5s ease';
-
-// Manejo del formulario
-loginForm.addEventListener('submit', function(e) {
-  e.preventDefault();
-  
-  const usuario = document.getElementById('usuario').value.trim();
-  const clave = document.getElementById('clave').value;
-
-  // Ocultar mensaje de error anterior
-  errorMessage.style.display = 'none';
-  
-  // Mostrar estado de carga
-  loginBtn.classList.add('loading');
-  
-  // Enviar datos al servidor usando fetch
-  fetch('/vgh_sgi/authenticate', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: `usuario=${encodeURIComponent(usuario)}&clave=${encodeURIComponent(clave)}`
-  })
-  .then(response => response.json())
-  .then(data => {
-    loginBtn.classList.remove('loading');
-    
-    if (data.success) {
-      // Login exitoso
-      loginBtn.innerHTML = `
-        <i class="fas fa-check me-2"></i>
-        ${data.message}
-      `;
-      loginBtn.style.background = 'linear-gradient(135deg, #27AE60 0%, #2ECC71 100%)';
-      
-      // Redirect después de animación
-      setTimeout(() => {
-        window.location.href = data.redirect;
-      }, 1500);
-    } else {
-      // Login fallido
-      errorMessage.textContent = data.message;
-      errorMessage.style.display = 'flex';
-      
-      // Animar campos con error
-      document.getElementById('usuario').style.borderColor = '#dc3545';
-      document.getElementById('clave').style.borderColor = '#dc3545';
-      
-      // Resetear colores después de 3 segundos
-      setTimeout(() => {
-        document.getElementById('usuario').style.borderColor = '#e9ecef';
-        document.getElementById('clave').style.borderColor = '#e9ecef';
-      }, 3000);
+    function showLoading() {
+        if (loginBtn) {
+            loginBtn.classList.add('loading');
+            loginBtn.disabled = true;
+        }
     }
-  })
-  .catch(error => {
-    console.error('Error:', error);
-    loginBtn.classList.remove('loading');
-    errorMessage.textContent = 'Error de conexión. Intenta nuevamente.';
-    errorMessage.style.display = 'flex';
-  });
-});
 
-// Efectos de focus mejorados
-document.querySelectorAll('.form-control').forEach(input => {
-  input.addEventListener('focus', function() {
-    this.parentElement.parentElement.style.transform = 'scale(1.02)';
-    this.parentElement.parentElement.style.transition = 'transform 0.2s ease';
-  });
-  
-  input.addEventListener('blur', function() {
-    this.parentElement.parentElement.style.transform = 'scale(1)';
-  });
-});
+    function hideLoading() {
+        if (loginBtn) {
+            loginBtn.classList.remove('loading');
+            loginBtn.disabled = false;
+        }
+    }
 
-// Generar partículas adicionales dinámicamente
-function createParticle() {
-  const particles = document.querySelector('.floating-particles');
-  const icons = ['fas fa-wine-glass-alt', 'fas fa-grape-cluster', 'fas fa-leaf', 'fas fa-wine-bottle'];
-  const particle = document.createElement('i');
-  
-  particle.className = `${icons[Math.floor(Math.random() * icons.length)]} particle wine-glass`;
-  particle.style.left = Math.random() * 100 + '%';
-  particle.style.animationDelay = '0s';
-  particle.style.animationDuration = (15 + Math.random() * 10) + 's';
-  particles.appendChild(particle);
-  
-  setTimeout(() => {
-    particle.remove();
-  }, 30000);
-}
+    function showError(message) {
+        if (errorMessage) {
+            errorMessage.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>' + message + '</span>';
+            errorMessage.style.display = 'flex';
+            errorMessage.classList.add('shake');
+            setTimeout(function() {
+                errorMessage.classList.remove('shake');
+            }, 500);
+        }
+    }
 
-// Crear partículas periódicamente
-setInterval(createParticle, 4000);
+    function hideError() {
+        if (errorMessage) {
+            errorMessage.style.display = 'none';
+        }
+    }
 
-// Efecto parallax sutil
-document.addEventListener('mousemove', function(e) {
-  const mouseX = e.clientX / window.innerWidth - 0.5;
-  const mouseY = e.clientY / window.innerHeight - 0.5;
-  
-  document.querySelector('.login-container').style.transform = 
-    `perspective(1000px) rotateY(${mouseX * 5}deg) rotateX(${mouseY * 5}deg)`;
+    if (usuarioInput && claveInput) {
+        usuarioInput.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+            hideError();
+        });
+
+        usuarioInput.addEventListener('blur', function() {
+            if (!this.value) {
+                this.parentElement.classList.remove('focused');
+            }
+        });
+
+        claveInput.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+            hideError();
+        });
+
+        claveInput.addEventListener('blur', function() {
+            if (!this.value) {
+                this.parentElement.classList.remove('focused');
+            }
+        });
+    }
+
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const usuario = usuarioInput.value.trim();
+            const clave = claveInput.value.trim();
+
+            console.log('Intentando login con:', usuario);
+
+            if (!usuario || !clave) {
+                showError('Por favor complete todos los campos.');
+                return;
+            }
+
+            showLoading();
+            hideError();
+
+            // Usar la ruta correcta
+            const url = window.location.origin + '/sgi_vgh/public/authenticate';
+            
+            console.log('URL de autenticación:', url);
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    usuario: usuario,
+                    clave: clave
+                })
+            })
+            .then(function(response) {
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    throw new Error('Error del servidor: ' + response.status);
+                }
+                
+                return response.json();
+            })
+            .then(function(data) {
+                console.log('Datos recibidos:', data);
+                
+                if (data.success) {
+                    if (errorMessage) {
+                        errorMessage.style.display = 'flex';
+                        errorMessage.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                        errorMessage.innerHTML = '<i class="fas fa-check-circle"></i><span>¡Acceso exitoso! Redirigiendo...</span>';
+                    }
+                    
+                    setTimeout(function() {
+                        window.location.href = data.redirect || '/sgi_vgh/public/menu';
+                    }, 1000);
+                } else {
+                    hideLoading();
+                    showError(data.message || 'Usuario o contraseña incorrectos.');
+                    claveInput.value = '';
+                    claveInput.focus();
+                }
+            })
+            .catch(function(error) {
+                hideLoading();
+                console.error('Error completo:', error);
+                showError('Error de conexión: ' + error.message);
+            });
+        });
+    }
+
+    setTimeout(function() {
+        const container = document.querySelector('.login-container');
+        if (container) {
+            container.classList.add('loaded');
+        }
+    }, 100);
 });

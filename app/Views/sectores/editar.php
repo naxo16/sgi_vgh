@@ -11,7 +11,8 @@
                 </h5>
             </div>
             <div class="card-body">
-                <?= form_open('/sectores/actualizar/' . $sector['id_sector'], ['id' => 'formSector', 'class' => 'needs-validation', 'novalidate' => true]) ?>
+                <?= form_open('/sectores/actualizar/' . ($sector['id_sector'] ?? ''), ['id' => 'formSector', 'class' => 'needs-validation', 'novalidate' => true]) ?>
+                <?= csrf_field() ?>
                 
                 <div class="row">
                     <!-- Información Básica -->
@@ -26,7 +27,7 @@
                                 Nombre del Sector <span class="text-danger">*</span>
                             </label>
                             <input type="text" class="form-control" id="nombre_sector" name="nombre_sector" 
-                                   required maxlength="100" value="<?= old('nombre_sector', $sector['nombre_sector']) ?>">
+                                   required maxlength="100" value="<?= old('nombre_sector', $sector['nombre_sector'] ?? '') ?>">
                             <div class="invalid-feedback">
                                 Por favor ingrese el nombre del sector.
                             </div>
@@ -41,11 +42,11 @@
                             </label>
                             <select class="form-select" id="tipo_sector" name="tipo_sector" required>
                                 <option value="">Seleccione un tipo</option>
-                                <option value="cultivo" <?= old('tipo_sector', $sector['tipo_sector']) === 'cultivo' ? 'selected' : '' ?>>Cultivo</option>
-                                <option value="pastoreo" <?= old('tipo_sector', $sector['tipo_sector']) === 'pastoreo' ? 'selected' : '' ?>>Pastoreo</option>
-                                <option value="forestal" <?= old('tipo_sector', $sector['tipo_sector']) === 'forestal' ? 'selected' : '' ?>>Forestal</option>
-                                <option value="infraestructura" <?= old('tipo_sector', $sector['tipo_sector']) === 'infraestructura' ? 'selected' : '' ?>>Infraestructura</option>
-                                <option value="otro" <?= old('tipo_sector', $sector['tipo_sector']) === 'otro' ? 'selected' : '' ?>>Otro</option>
+                                <option value="cultivo" <?= old('tipo_sector', $sector['tipo_sector'] ?? '') === 'cultivo' ? 'selected' : '' ?>>Cultivo</option>
+                                <option value="pastoreo" <?= old('tipo_sector', $sector['tipo_sector'] ?? '') === 'pastoreo' ? 'selected' : '' ?>>Pastoreo</option>
+                                <option value="forestal" <?= old('tipo_sector', $sector['tipo_sector'] ?? '') === 'forestal' ? 'selected' : '' ?>>Forestal</option>
+                                <option value="infraestructura" <?= old('tipo_sector', $sector['tipo_sector'] ?? '') === 'infraestructura' ? 'selected' : '' ?>>Infraestructura</option>
+                                <option value="otro" <?= old('tipo_sector', $sector['tipo_sector'] ?? '') === 'otro' ? 'selected' : '' ?>>Otro</option>
                             </select>
                             <div class="invalid-feedback">
                                 Por favor seleccione el tipo de sector.
@@ -62,7 +63,7 @@
                             <div class="input-group">
                                 <input type="number" class="form-control" id="area_hectareas" name="area_hectareas" 
                                        required min="0.01" max="10000" step="0.01" 
-                                       value="<?= old('area_hectareas', $sector['area_hectareas']) ?>">
+                                       value="<?= old('area_hectareas', $sector['area_hectareas'] ?? '') ?>">
                                 <span class="input-group-text">ha</span>
                             </div>
                             <div class="invalid-feedback">
@@ -81,7 +82,7 @@
                                 Ubicación/Coordenadas
                             </label>
                             <textarea class="form-control" id="ubicacion" name="ubicacion" rows="3" 
-                                      maxlength="500" placeholder="Ej: Sector Norte, junto al canal principal. Coordenadas: -33.4569, -70.6483"><?= old('ubicacion', $sector['ubicacion']) ?></textarea>
+                                      maxlength="500" placeholder="Ej: Sector Norte, junto al canal principal. Coordenadas: -33.4569, -70.6483"><?= old('ubicacion', $sector['ubicacion'] ?? '') ?></textarea>
                             <div class="form-text">
                                 Describa la ubicación del sector o incluya coordenadas GPS
                             </div>
@@ -108,7 +109,7 @@
                                 Descripción
                             </label>
                             <textarea class="form-control" id="descripcion" name="descripcion" rows="4" 
-                                      maxlength="1000" placeholder="Descripción detallada del sector, características especiales, etc."><?= old('descripcion', $sector['descripcion']) ?></textarea>
+                                      maxlength="1000" placeholder="Descripción detallada del sector, características especiales, etc."><?= old('descripcion', $sector['descripcion'] ?? '') ?></textarea>
                             <div class="text-end">
                                 <small class="text-muted">
                                     <span id="descripcionCount">0</span>/1000 caracteres
@@ -181,15 +182,15 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Fecha de Creación:</label>
                                     <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($sector['created_at'])) ?>
+                                        <?= isset($sector['created_at']) && $sector['created_at'] ? date('d/m/Y H:i:s', strtotime($sector['created_at'])) : 'No disponible' ?>
                                     </p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Última Actualización:</label>
-                                    <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($sector['updated_at'])) ?>
+                                        <p class="form-control-plaintext">
+                                        <?= isset($sector['updated_at']) && $sector['updated_at'] ? date('d/m/Y H:i:s', strtotime($sector['updated_at'])) : 'No disponible' ?>
                                     </p>
                                 </div>
                             </div>
@@ -275,6 +276,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('formSector');
     
     form.addEventListener('submit', function(event) {
+        // Normalize area decimal separator (allow users to input comma)
+        const areaInput = document.getElementById('area_hectareas');
+        if (areaInput && areaInput.value) {
+            areaInput.value = areaInput.value.replace(',', '.');
+        }
+
         if (!form.checkValidity()) {
             event.preventDefault();
             event.stopPropagation();

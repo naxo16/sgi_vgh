@@ -24,12 +24,12 @@ class PersonalController extends BaseController
     {
         // Para requests AJAX/API, verificar si es una petición válida
         if ($this->request->isAJAX() || $this->request->getHeaderLine('Accept') === 'application/json') {
-            // Permitir acceso temporal para debugging - en producción esto debería verificar la sesión
             return null;
         }
         
-        if (!session()->get('usuario_logueado')) {
-            return redirect()->to('/');
+        // Cambiar de 'usuario_logueado' a 'logged_in' para que coincida con el login
+        if (!session()->get('logged_in')) {
+            return redirect()->to('/login');
         }
         return null;
     }
@@ -42,10 +42,19 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        $data = [
-            'personal' => $this->personalModel->getPersonalConRol(),
-            'titulo' => 'Gestión de Personal'
-        ];
+        try {
+            $data = [
+                'personal' => $this->personalModel->getPersonalConRol(),
+                'titulo' => 'Gestión de Personal'
+            ];
+        } catch (\Exception $e) {
+            // Si hay error con la BD, mostrar vista con array vacío
+            $data = [
+                'personal' => [],
+                'titulo' => 'Gestión de Personal',
+                'error' => 'Error al cargar datos: ' . $e->getMessage()
+            ];
+        }
 
         return view('personal/index', $data);
     }
@@ -80,10 +89,18 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        $data = [
-            'roles' => $this->rolModel->getRolesActivos(),
-            'titulo' => 'Registrar Personal'
-        ];
+        try {
+            $data = [
+                'roles' => $this->rolModel->getRolesActivos(),
+                'titulo' => 'Registrar Personal'
+            ];
+        } catch (\Exception $e) {
+            $data = [
+                'roles' => [],
+                'titulo' => 'Registrar Personal',
+                'error' => 'Error al cargar roles: ' . $e->getMessage()
+            ];
+        }
 
         return view('personal/crear', $data);
     }
@@ -96,11 +113,6 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
-            return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
-        }
-
         $datos = [
             'nombre_completo' => $this->request->getPost('nombre_completo'),
             'rut' => $this->request->getPost('rut'),
@@ -111,10 +123,14 @@ class PersonalController extends BaseController
             'rol_id' => $this->request->getPost('rol_id')
         ];
 
-        if ($this->personalModel->insert($datos)) {
-            return redirect()->to('/personal')->with('success', 'Personal registrado exitosamente');
-        } else {
-            return redirect()->back()->withInput()->with('errors', $this->personalModel->errors());
+        try {
+            if ($this->personalModel->insert($datos)) {
+                return redirect()->to('/personal')->with('success', 'Personal registrado exitosamente');
+            } else {
+                return redirect()->back()->withInput()->with('errors', $this->personalModel->errors());
+            }
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with('error', 'Error al guardar: ' . $e->getMessage());
         }
     }
 
@@ -126,16 +142,20 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        $personal = $this->personalModel->find($id);
-        if (!$personal) {
-            throw new \CodeIgniter\Exceptions\PageNotFoundException('Personal no encontrado');
-        }
+        try {
+            $personal = $this->personalModel->find($id);
+            if (!$personal) {
+                throw new \CodeIgniter\Exceptions\PageNotFoundException('Personal no encontrado');
+            }
 
-        $data = [
-            'personal' => $personal,
-            'roles' => $this->rolModel->getRolesActivos(),
-            'titulo' => 'Editar Personal'
-        ];
+            $data = [
+                'personal' => $personal,
+                'roles' => $this->rolModel->getRolesActivos(),
+                'titulo' => 'Editar Personal'
+            ];
+        } catch (\Exception $e) {
+            return redirect()->to('/personal')->with('error', 'Error: ' . $e->getMessage());
+        }
 
         return view('personal/editar', $data);
     }
@@ -148,30 +168,29 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
-            return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
-        }
+        try {
+            $personal = $this->personalModel->find($id);
+            if (!$personal) {
+                throw new \CodeIgniter\Exceptions\PageNotFoundException('Personal no encontrado');
+            }
 
-        $personal = $this->personalModel->find($id);
-        if (!$personal) {
-            throw new \CodeIgniter\Exceptions\PageNotFoundException('Personal no encontrado');
-        }
+            $datos = [
+                'nombre_completo' => $this->request->getPost('nombre_completo'),
+                'rut' => $this->request->getPost('rut'),
+                'sueldo' => $this->request->getPost('sueldo'),
+                'tipo_contrato' => $this->request->getPost('tipo_contrato'),
+                'telefono' => $this->request->getPost('telefono'),
+                'fecha_ingreso' => $this->request->getPost('fecha_ingreso'),
+                'rol_id' => $this->request->getPost('rol_id')
+            ];
 
-        $datos = [
-            'nombre_completo' => $this->request->getPost('nombre_completo'),
-            'rut' => $this->request->getPost('rut'),
-            'sueldo' => $this->request->getPost('sueldo'),
-            'tipo_contrato' => $this->request->getPost('tipo_contrato'),
-            'telefono' => $this->request->getPost('telefono'),
-            'fecha_ingreso' => $this->request->getPost('fecha_ingreso'),
-            'rol_id' => $this->request->getPost('rol_id')
-        ];
-
-        if ($this->personalModel->update($id, $datos)) {
-            return redirect()->to('/personal')->with('success', 'Personal actualizado exitosamente');
-        } else {
-            return redirect()->back()->withInput()->with('errors', $this->personalModel->errors());
+            if ($this->personalModel->update($id, $datos)) {
+                return redirect()->to('/personal')->with('success', 'Personal actualizado exitosamente');
+            } else {
+                return redirect()->back()->withInput()->with('errors', $this->personalModel->errors());
+            }
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with('error', 'Error al actualizar: ' . $e->getMessage());
         }
     }
 
@@ -183,20 +202,23 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Solo permitir DELETE
         if ($this->request->getMethod() !== 'delete') {
             return $this->response->setJSON(['success' => false, 'message' => 'Método no permitido']);
         }
 
-        $personal = $this->personalModel->find($id);
-        if (!$personal) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Personal no encontrado']);
-        }
+        try {
+            $personal = $this->personalModel->find($id);
+            if (!$personal) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Personal no encontrado']);
+            }
 
-        if ($this->personalModel->delete($id)) {
-            return $this->response->setJSON(['success' => true, 'message' => 'Personal eliminado exitosamente']);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar personal']);
+            if ($this->personalModel->delete($id)) {
+                return $this->response->setJSON(['success' => true, 'message' => 'Personal eliminado exitosamente']);
+            } else {
+                return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar personal']);
+            }
+        } catch (\Exception $e) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
         }
     }
 
@@ -208,18 +230,22 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        $personal = $this->personalModel->select('personal.*, roles.nombre_rol')
-                                      ->join('roles', 'roles.id_rol = personal.rol_id')
-                                      ->find($id);
+        try {
+            $personal = $this->personalModel->select('personal.*, roles.nombre_rol')
+                                          ->join('roles', 'roles.id_rol = personal.rol_id', 'left')
+                                          ->find($id);
 
-        if (!$personal) {
-            throw new \CodeIgniter\Exceptions\PageNotFoundException('Personal no encontrado');
+            if (!$personal) {
+                throw new \CodeIgniter\Exceptions\PageNotFoundException('Personal no encontrado');
+            }
+
+            $data = [
+                'personal' => $personal,
+                'titulo' => 'Detalles del Personal'
+            ];
+        } catch (\Exception $e) {
+            return redirect()->to('/personal')->with('error', 'Error: ' . $e->getMessage());
         }
-
-        $data = [
-            'personal' => $personal,
-            'titulo' => 'Detalles del Personal'
-        ];
 
         return view('personal/ver', $data);
     }
@@ -237,11 +263,15 @@ class PersonalController extends BaseController
             return $this->response->setJSON([]);
         }
 
-        $personal = $this->personalModel->like('nombre_completo', $termino)
-                                      ->orLike('rut', $termino)
-                                      ->limit(10)
-                                      ->findAll();
+        try {
+            $personal = $this->personalModel->like('nombre_completo', $termino)
+                                          ->orLike('rut', $termino)
+                                          ->limit(10)
+                                          ->findAll();
 
-        return $this->response->setJSON($personal);
+            return $this->response->setJSON($personal);
+        } catch (\Exception $e) {
+            return $this->response->setJSON(['error' => $e->getMessage()]);
+        }
     }
 }

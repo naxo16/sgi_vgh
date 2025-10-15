@@ -6,12 +6,15 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 $routes->get('/', 'Home::index');
-$routes->get('/login', 'Home::login');
-$routes->get('/menu', 'Home::menu');
-$routes->post('/authenticate', 'Home::authenticate');
-$routes->get('/logout', 'Home::logout');
+$routes->get('login', 'Home::login');
+$routes->get('menu', 'Home::menu');
+$routes->post('authenticate', 'Home::authenticate');
+$routes->get('logout', 'Home::logout');
 
-// Rutas para Personal
+// Ruta para Dashboard
+$routes->get('dashboard', 'Home::menu');
+
+// Rutas para Personal (Trabajadores)
 $routes->group('personal', function($routes) {
     $routes->get('/', 'PersonalController::index');
     $routes->get('listar', 'PersonalController::listar');
@@ -24,7 +27,10 @@ $routes->group('personal', function($routes) {
     $routes->get('buscar', 'PersonalController::buscar');
 });
 
-// Rutas para Labores
+// Alias para Trabajadores (apunta a Personal)
+$routes->get('trabajadores', 'PersonalController::index');
+
+// Rutas para Cuaderno de Campo (Labores)
 $routes->group('labores', function($routes) {
     $routes->get('/', 'LaborController::index');
     $routes->get('listar', 'LaborController::listar');
@@ -38,6 +44,9 @@ $routes->group('labores', function($routes) {
     $routes->get('reporte', 'LaborController::reporte');
 });
 
+// Alias para Cuaderno de Campo
+$routes->get('cuaderno-campo', 'LaborController::index');
+
 // Rutas para Sectores
 $routes->group('sectores', function($routes) {
     $routes->get('/', 'SectorController::index');
@@ -47,6 +56,8 @@ $routes->group('sectores', function($routes) {
     $routes->get('editar/(:num)', 'SectorController::editar/$1');
     $routes->post('actualizar/(:num)', 'SectorController::actualizar/$1', ['filter' => 'csrf']);
     $routes->delete('eliminar/(:num)', 'SectorController::eliminar/$1', ['filter' => 'csrf']);
+    // Algunos entornos no admiten DELETE directo desde fetch; aceptar POST también
+    $routes->post('eliminar/(:num)', 'SectorController::eliminar/$1', ['filter' => 'csrf']);
     $routes->get('ver/(:num)', 'SectorController::ver/$1');
     $routes->get('buscar', 'SectorController::buscar');
     $routes->get('activos', 'SectorController::getSectoresActivos');
@@ -54,13 +65,13 @@ $routes->group('sectores', function($routes) {
 });
 
 // Rutas para Insumos
-$routes->group('insumos', ['filter' => 'csrf'], function($routes) {
+$routes->group('insumos', function($routes) {
     $routes->get('/', 'InsumoController::index');
     $routes->get('crear', 'InsumoController::crear');
-    $routes->post('guardar', 'InsumoController::guardar');
+    $routes->post('guardar', 'InsumoController::guardar', ['filter' => 'csrf']);
     $routes->get('editar/(:num)', 'InsumoController::editar/$1');
-    $routes->post('actualizar/(:num)', 'InsumoController::actualizar/$1');
-    $routes->delete('eliminar/(:num)', 'InsumoController::eliminar/$1');
+    $routes->post('actualizar/(:num)', 'InsumoController::actualizar/$1', ['filter' => 'csrf']);
+    $routes->delete('eliminar/(:num)', 'InsumoController::eliminar/$1', ['filter' => 'csrf']);
     $routes->get('ver/(:num)', 'InsumoController::ver/$1');
     $routes->get('buscar', 'InsumoController::buscar');
     $routes->get('activos', 'InsumoController::getInsumosActivos');
@@ -79,15 +90,28 @@ $routes->group('api/insumos', function($routes) {
 });
 
 // Rutas para Usuarios
-$routes->group('usuarios', ['filter' => 'csrf'], function($routes) {
+$routes->group('usuarios', function($routes) {
     $routes->get('/', 'UsuarioController::index');
     $routes->get('crear', 'UsuarioController::crear');
-    $routes->post('guardar', 'UsuarioController::guardar');
+    $routes->post('guardar', 'UsuarioController::guardar', ['filter' => 'csrf']);
     $routes->get('editar/(:num)', 'UsuarioController::editar/$1');
-    $routes->put('actualizar/(:num)', 'UsuarioController::actualizar/$1');
-    $routes->delete('eliminar/(:num)', 'UsuarioController::eliminar/$1');
+    // Usar POST para actualización para facilitar formularios HTML; proteger con CSRF
+    $routes->post('actualizar/(:num)', 'UsuarioController::actualizar/$1', ['filter' => 'csrf']);
+    $routes->delete('eliminar/(:num)', 'UsuarioController::eliminar/$1', ['filter' => 'csrf']);
     $routes->get('ver/(:num)', 'UsuarioController::ver/$1');
-    $routes->post('cambiarEstado/(:num)', 'UsuarioController::cambiarEstado/$1');
-    $routes->post('resetPassword/(:num)', 'UsuarioController::resetPassword/$1');
+    $routes->post('cambiarEstado/(:num)', 'UsuarioController::cambiarEstado/$1', ['filter' => 'csrf']);
+    $routes->post('resetPassword/(:num)', 'UsuarioController::resetPassword/$1', ['filter' => 'csrf']);
     $routes->get('buscar', 'UsuarioController::buscar');
+});
+
+// Alias para Roles y Usuarios
+$routes->get('roles-usuarios', 'UsuarioController::index');
+
+// Rutas para Reportes
+$routes->group('reportes', function($routes) {
+    $routes->get('/', 'ReporteController::index');
+    $routes->get('labores', 'ReporteController::labores');
+    $routes->get('insumos', 'ReporteController::insumos');
+    $routes->get('personal', 'ReporteController::personal');
+    $routes->get('productividad', 'ReporteController::productividad');
 });

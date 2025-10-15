@@ -12,14 +12,20 @@ class SectorModel extends Model
     protected $returnType = 'array';
     protected $useSoftDeletes = false;
     protected $protectFields = true;
-    protected $allowedFields = ['nombre_sector'];
+    protected $allowedFields = ['nombre_sector', 'tipo_sector', 'area_hectareas', 'ubicacion', 'descripcion', 'is_active'];
 
     // Dates
     protected $useTimestamps = false;
 
     // Validation
     protected $validationRules = [
-        'nombre_sector' => 'required|max_length[100]|is_unique[sectores.nombre_sector]|alpha_space'
+        // Note: is_unique removed to allow controller to handle uniqueness checks (especially on update)
+        'nombre_sector' => 'required|max_length[100]|alpha_space',
+        'tipo_sector' => 'required|alpha_space|max_length[50]',
+        'area_hectareas' => 'required|numeric',
+        'ubicacion' => 'permit_empty|max_length[500]',
+        'descripcion' => 'permit_empty|max_length[1000]',
+        'is_active' => 'permit_empty|in_list[0,1]'
     ];
 
     protected $validationMessages = [
@@ -50,10 +56,31 @@ class SectorModel extends Model
      */
     protected function sanitizeInput(array $data)
     {
-        if (isset($data['data']['nombre_sector'])) {
-            $data['data']['nombre_sector'] = trim(strip_tags($data['data']['nombre_sector']));
+        if (isset($data['data'])) {
+            if (isset($data['data']['nombre_sector'])) {
+                $data['data']['nombre_sector'] = trim(strip_tags($data['data']['nombre_sector']));
+            }
+            if (isset($data['data']['tipo_sector'])) {
+                $data['data']['tipo_sector'] = trim(strip_tags($data['data']['tipo_sector']));
+            }
+            if (isset($data['data']['area_hectareas'])) {
+                // Normalize decimal separator and cast to float
+                $area = str_replace(',', '.', $data['data']['area_hectareas']);
+                $data['data']['area_hectareas'] = is_numeric($area) ? (float)$area : null;
+            }
+            if (isset($data['data']['ubicacion'])) {
+                $data['data']['ubicacion'] = trim(strip_tags($data['data']['ubicacion']));
+            }
+            if (isset($data['data']['descripcion'])) {
+                $data['data']['descripcion'] = trim(strip_tags($data['data']['descripcion']));
+            }
+            if (isset($data['data']['is_active'])) {
+                $data['data']['is_active'] = $data['data']['is_active'] ? 1 : 0;
+            }
         }
+
         return $data;
+
     }
 
     /**

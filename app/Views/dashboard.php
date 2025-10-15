@@ -28,43 +28,43 @@
     
     <nav class="sidebar-nav">
       <div class="nav-item">
-        <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+        <a href="<?= base_url('menu') ?>" class="nav-link active">
           <i class="fas fa-tachometer-alt nav-icon"></i>
           <span class="nav-text">Dashboard</span>
         </a>
       </div>
       <div class="nav-item">
-        <a href="<?= base_url('/personal') ?>" class="nav-link" onclick="showSection('workers')">
+        <a href="<?= base_url('personal') ?>" class="nav-link">
           <i class="fas fa-users nav-icon"></i>
           <span class="nav-text">Trabajadores</span>
         </a>
       </div>
       <div class="nav-item">
-        <a href="<?= base_url('/labores') ?>" class="nav-link" onclick="showSection('labors')">
+        <a href="<?= base_url('labores') ?>" class="nav-link">
           <i class="fas fa-seedling nav-icon"></i>
           <span class="nav-text">Cuaderno de Campo</span>
         </a>
       </div>
       <div class="nav-item">
-        <a href="#" class="nav-link" onclick="showSection('users')">
+        <a href="<?= base_url('usuarios') ?>" class="nav-link">
           <i class="fas fa-user-shield nav-icon"></i>
           <span class="nav-text">Roles y Usuarios</span>
         </a>
       </div>
       <div class="nav-item">
-        <a href="<?= base_url('/sectores') ?>" class="nav-link" onclick="showSection('sectors')">
+        <a href="<?= base_url('sectores') ?>" class="nav-link">
           <i class="fas fa-map-marked-alt nav-icon"></i>
           <span class="nav-text">Sectores</span>
         </a>
       </div>
       <div class="nav-item">
-        <a href="<?= base_url('/insumos') ?>" class="nav-link" onclick="showSection('supplies')">
+        <a href="<?= base_url('insumos') ?>" class="nav-link">
           <i class="fas fa-boxes nav-icon"></i>
           <span class="nav-text">Insumos</span>
         </a>
       </div>
       <div class="nav-item">
-        <a href="#" class="nav-link" onclick="showSection('reports')">
+        <a href="<?= base_url('reportes') ?>" class="nav-link">
           <i class="fas fa-chart-bar nav-icon"></i>
           <span class="nav-text">Reportes</span>
         </a>
@@ -82,7 +82,7 @@
           <i class="fas fa-user"></i>
         </div>
         <span><?= session()->get('nombre_usuario') ?? 'Usuario' ?></span>
-        <a href="<?= base_url('/logout') ?>" class="logout-btn">
+        <a href="<?= base_url('logout') ?>" class="logout-btn">
           <i class="fas fa-sign-out-alt me-1"></i>
           Salir
         </a>
@@ -213,7 +213,7 @@
 
       <!-- Module Cards -->
       <div class="modules-grid fade-in">
-        <a href="registro-trabajadores.html" class="module-card workers">
+        <a href="<?= base_url('personal') ?>" class="module-card workers">
           <div class="module-header">
             <div class="module-icon">
               <i class="fas fa-users"></i>
@@ -231,7 +231,7 @@
           </ul>
         </a>
 
-        <a href="registro-labores.html" class="module-card labors">
+        <a href="<?= base_url('labores') ?>" class="module-card labors">
           <div class="module-header">
             <div class="module-icon">
               <i class="fas fa-seedling"></i>
@@ -249,7 +249,7 @@
           </ul>
         </a>
 
-        <a href="#" class="module-card users" onclick="showSection('users')">
+        <a href="<?= base_url('usuarios') ?>" class="module-card users">
           <div class="module-header">
             <div class="module-icon">
               <i class="fas fa-user-shield"></i>
@@ -267,7 +267,7 @@
           </ul>
         </a>
 
-        <a href="#" class="module-card supplies" onclick="showSection('supplies')">
+        <a href="<?= base_url('insumos') ?>" class="module-card supplies">
           <div class="module-header">
             <div class="module-icon">
               <i class="fas fa-boxes"></i>
@@ -285,7 +285,7 @@
           </ul>
         </a>
 
-        <a href="#" class="module-card reports" onclick="showSection('reports')">
+        <a href="<?= base_url('reportes') ?>" class="module-card reports">
           <div class="module-header">
             <div class="module-icon">
               <i class="fas fa-chart-bar"></i>
@@ -304,45 +304,12 @@
         </a>
       </div>
     </div>
-
-    <!-- Workers Section (placeholder) -->
-    <div id="workersSection" class="dashboard-content" style="display: none;">
-      <div class="fade-in">
-        <h2>Gestión de Trabajadores</h2>
-        <p>Módulo en desarrollo. Por ahora, puedes usar el <a href="registro-trabajadores.html">formulario de registro</a>.</p>
-      </div>
-    </div>
-
-    <!-- Other sections (placeholders) -->
-    <div id="laborsSection" class="dashboard-content" style="display: none;">
-      <div class="fade-in">
-        <h2>Cuaderno de Campo</h2>
-        <p>Módulo en desarrollo. Por ahora, puedes usar el <a href="registro-labores.html">formulario de registro</a>.</p>
-      </div>
-    </div>
-
-    <div id="usersSection" class="dashboard-content" style="display: none;">
-      <div class="fade-in">
-        <h2>Gestión de Roles y Usuarios</h2>
-        <p>Módulo en desarrollo. Próximamente disponible.</p>
-      </div>
-    </div>
-
-    <div id="suppliesSection" class="dashboard-content" style="display: none;">
-      <div class="fade-in">
-        <h2>Gestión de Insumos y Sectores</h2>
-        <p>Módulo en desarrollo. Próximamente disponible.</p>
-      </div>
-    </div>
-
-    <div id="reportsSection" class="dashboard-content" style="display: none;">
-      <div class="fade-in">
-        <h2>Sistema de Reportes</h2>
-        <p>Módulo en desarrollo. Próximamente disponible.</p>
-      </div>
-    </div>
   </div>
 
+  <script>
+    // Bootstrap base URL for front-end scripts
+    window.BASE_URL = '<?= base_url('/') ?>'.replace(/\/+$/,'');
+  </script>
   <script src="<?= base_url('assets/js/dashboard.js') ?>"></script>
 </body>
 </html>

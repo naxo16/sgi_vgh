@@ -168,31 +168,41 @@
                                 </thead>
                                 <tbody>
                                     <?php foreach ($labores_recientes as $labor): ?>
+                                    <?php
+                                        // Defensive extraction: algunos registros pueden no tener todas las claves
+                                        $fecha = isset($labor['fecha_labor']) && $labor['fecha_labor'] ? date('d/m/Y', strtotime($labor['fecha_labor'])) : '-';
+                                        $personal = sanitize_output($labor['nombre_personal'] ?? '');
+                                        $desc = $labor['descripcion_labor'] ?? '';
+                                        $descShort = strlen($desc) > 50 ? substr(sanitize_output($desc), 0, 50) . '...' : sanitize_output($desc);
+                                        $horas = isset($labor['horas_trabajadas']) ? $labor['horas_trabajadas'] : 0;
+                                        $activo = !empty($labor['is_active']);
+                                        $id_labor = $labor['id_labor'] ?? null;
+                                    ?>
                                     <tr>
-                                        <td><?= date('d/m/Y', strtotime($labor['fecha_labor'])) ?></td>
+                                        <td><?= $fecha ?></td>
                                         <td>
-                                            <small><?= sanitize_output($labor['nombre_personal']) ?></small>
+                                            <small><?= $personal ?></small>
                                         </td>
                                         <td>
-                                            <small>
-                                                <?= strlen($labor['descripcion_labor']) > 50 ? 
-                                                    substr(sanitize_output($labor['descripcion_labor']), 0, 50) . '...' : 
-                                                    sanitize_output($labor['descripcion_labor']) ?>
-                                            </small>
+                                            <small><?= $descShort ?></small>
                                         </td>
-                                        <td><?= $labor['horas_trabajadas'] ?>h</td>
+                                        <td><?= $horas ?>h</td>
                                         <td>
-                                            <?php if ($labor['is_active']): ?>
+                                            <?php if ($activo): ?>
                                                 <span class="badge bg-success">Activa</span>
                                             <?php else: ?>
                                                 <span class="badge bg-danger">Inactiva</span>
                                             <?php endif; ?>
                                         </td>
                                         <td>
-                                            <a href="<?= base_url('/labores/ver/' . $labor['id_labor']) ?>" 
+                                            <?php if ($id_labor): ?>
+                                            <a href="<?= base_url('/labores/ver/') ?><?= $id_labor ?>" 
                                                class="btn btn-outline-info btn-sm" title="Ver labor">
                                                 <i class="fas fa-eye"></i>
                                             </a>
+                                            <?php else: ?>
+                                                <span class="text-muted">N/D</span>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                     <?php endforeach; ?>
@@ -221,16 +231,16 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Fecha de Creación:</label>
-                                    <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($sector['created_at'])) ?>
+                                        <p class="form-control-plaintext">
+                                        <?= isset($sector['created_at']) && $sector['created_at'] ? date('d/m/Y H:i:s', strtotime($sector['created_at'])) : 'No disponible' ?>
                                     </p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Última Actualización:</label>
-                                    <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($sector['updated_at'])) ?>
+                                        <p class="form-control-plaintext">
+                                        <?= isset($sector['updated_at']) && $sector['updated_at'] ? date('d/m/Y H:i:s', strtotime($sector['updated_at'])) : 'No disponible' ?>
                                     </p>
                                 </div>
                             </div>

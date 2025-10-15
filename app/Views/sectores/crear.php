@@ -12,6 +12,7 @@
             </div>
             <div class="card-body">
                 <?= form_open('/sectores/guardar', ['id' => 'formSector', 'class' => 'needs-validation', 'novalidate' => true]) ?>
+                <?= csrf_field() ?>
                 
                 <div class="row">
                     <!-- Información Básica -->
@@ -211,6 +212,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('formSector');
     
     form.addEventListener('submit', function(event) {
+        // Normalize area decimal separator (allow users to input comma)
+        const areaInput = document.getElementById('area_hectareas');
+        if (areaInput && areaInput.value) {
+            areaInput.value = areaInput.value.replace(',', '.');
+        }
+
         if (!form.checkValidity()) {
             event.preventDefault();
             event.stopPropagation();
