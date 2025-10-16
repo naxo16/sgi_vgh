@@ -626,39 +626,4 @@ class LaborController extends BaseController
         fclose($output);
         return;
     }
-    
-    /**
-     * Método temporal de depuración para verificar stock
-     */
-    public function debugStock()
-    {
-        $db = \Config\Database::connect();
-        
-        // Verificar stock actual
-        $insumo = $db->query('SELECT id_insumo, nombre_insumo, stock FROM insumos WHERE id_insumo = 3')->getRowArray();
-        
-        // Verificar labores que usan este insumo
-        $laboresInsumos = $db->query('
-            SELECT li.id_labor, li.cantidad, l.fecha_labor, l.tipo_labor 
-            FROM labores_insumos li
-            JOIN labores l ON l.id_labor = li.id_labor
-            WHERE li.id_insumo = 3
-            ORDER BY l.fecha_labor DESC
-        ')->getResultArray();
-        
-        // Verificar movimientos registrados
-        $movimientos = $db->query('
-            SELECT * FROM movimientos_insumos_stock 
-            WHERE id_insumo = 3 
-            ORDER BY fecha_movimiento DESC
-        ')->getResultArray();
-        
-        $data = [
-            'insumo' => $insumo,
-            'labores' => $laboresInsumos,
-            'movimientos' => $movimientos
-        ];
-        
-        return $this->response->setJSON($data);
-    }
 }

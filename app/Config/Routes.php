@@ -13,10 +13,6 @@ $routes->get('logout', 'Home::logout');
 
 // Ruta para Dashboard
 $routes->get('dashboard', 'Dashboard::index');
-$routes->get('dashboard/debug', 'Dashboard::debug'); // Temporal para debug
-
-// Ruta temporal para setup
-$routes->get('setup/crear-tabla-movimientos', 'SetupController::crearTablaMovimientos');
 
 // Rutas para Personal (Trabajadores)
 $routes->group('personal', function($routes) {
@@ -50,7 +46,6 @@ $routes->group('labores', function($routes) {
     $routes->get('filtrar-fecha', 'LaborController::filtrarPorFecha');
     $routes->get('reporte', 'LaborController::reporte');
     $routes->get('exportar', 'LaborController::exportar');
-    $routes->get('debug-stock', 'LaborController::debugStock'); // Temporal para depuración
 });
 
 // Alias para Cuaderno de Campo
@@ -119,9 +114,6 @@ $routes->group('usuarios', function($routes) {
 
 // Alias para Roles y Usuarios
 $routes->get('roles-usuarios', 'UsuarioController::index');
-
-// Ruta temporal de migración (solo ejecutar una vez)
-$routes->get('migration/ajustar-stock', 'MigrationController::ajustarStockExistente');
 
 // Rutas para Reportes
 $routes->group('reportes', function($routes) {
