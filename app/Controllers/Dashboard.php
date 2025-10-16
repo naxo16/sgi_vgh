@@ -32,67 +32,6 @@ class Dashboard extends Controller
     }
 
     /**
-     * Método de debug temporal para ver datos reales
-     */
-    public function debug()
-    {
-        echo "<h1>Debug Dashboard Data</h1>";
-        echo "<style>pre { background: #f5f5f5; padding: 10px; border: 1px solid #ddd; }</style>";
-        
-        try {
-            echo "<h2>Estadísticas:</h2>";
-            $estadisticas = $this->obtenerEstadisticas();
-            echo "<pre>" . print_r($estadisticas, true) . "</pre>";
-        } catch (\Exception $e) {
-            echo "<pre style='color: red;'>ERROR: " . $e->getMessage() . "\n" . $e->getTraceAsString() . "</pre>";
-        }
-        
-        try {
-            echo "<h2>Labores por Sector:</h2>";
-            $laboresPorSector = $this->obtenerLaboresPorSector();
-            echo "<pre>" . print_r($laboresPorSector, true) . "</pre>";
-        } catch (\Exception $e) {
-            echo "<pre style='color: red;'>ERROR: " . $e->getMessage() . "</pre>";
-        }
-        
-        try {
-            echo "<h2>Distribución Personal:</h2>";
-            $distribucionPersonal = $this->obtenerDistribucionPersonal();
-            echo "<pre>" . print_r($distribucionPersonal, true) . "</pre>";
-        } catch (\Exception $e) {
-            echo "<pre style='color: red;'>ERROR: " . $e->getMessage() . "</pre>";
-        }
-        
-        try {
-            echo "<h2>Actividad Reciente:</h2>";
-            $actividadReciente = $this->obtenerActividadReciente();
-            echo "<pre>" . print_r($actividadReciente, true) . "</pre>";
-        } catch (\Exception $e) {
-            echo "<pre style='color: red;'>ERROR: " . $e->getMessage() . "</pre>";
-        }
-
-        // Debug manual de queries
-        echo "<h2>Debug Manual:</h2>";
-        try {
-            $total = $this->db->table('personal')->countAllResults();
-            echo "<p>Total personal (query manual): $total</p>";
-            
-            $labores30 = $this->db->table('labores')
-                ->where('fecha_labor >=', date('Y-m-d', strtotime('-30 days')))
-                ->countAllResults();
-            echo "<p>Labores últimos 30 días: $labores30</p>";
-            
-            $sectoresActivos = $this->db->table('sectores')
-                ->where('is_active', 1)
-                ->countAllResults();
-            echo "<p>Sectores activos: $sectoresActivos</p>";
-            
-        } catch (\Exception $e) {
-            echo "<pre style='color: red;'>ERROR en debug manual: " . $e->getMessage() . "</pre>";
-        }
-    }
-
-    /**
      * Obtener estadísticas principales del dashboard
      */
     private function obtenerEstadisticas()
