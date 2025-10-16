@@ -85,7 +85,7 @@ class LaborInsumoModel extends Model
     }
 
     /**
-     * Agrega un insumo a una labor
+     * Agrega un insumo a una labor y descuenta del stock
      */
     public function agregarInsumoALabor(int $laborId, int $insumoId, float $cantidad = null)
     {
@@ -95,28 +95,123 @@ class LaborInsumoModel extends Model
             'cantidad' => $cantidad
         ];
 
-        return $this->insert($data);
+        // Usar query directa por problema con clave primaria compuesta
+        $db = \Config\Database::connect();
+        
+        // Insertar la relación labor-insumo
+        $resultado = $db->table($this->table)->insert($data);
+        
+        // Descontar del stock del insumo y registrar movimiento
+        if ($resultado && $cantidad > 0) {
+            // Obtener información de la labor para el registro
+            $labor = $db->table('labores')->where('id_labor', $laborId)->get()->getRowArray();
+            $insumo = $db->table('insumos')->where('id_insumo', $insumoId)->get()->getRowArray();
+            $personal = $db->table('personal')->where('id_personal', $labor['id_personal'])->get()->getRowArray();
+            
+            // Descontar del stock
+            $db->table('insumos')
+               ->where('id_insumo', $insumoId)
+               ->set('stock', 'stock - ' . $cantidad, false)
+               ->update();
+            
+            // Registrar el movimiento en la tabla de historial
+            $db->table('movimientos_insumos_stock')->insert([
+                'id_insumo' => $insumoId,
+                'id_sector' => $labor['id_sector'],
+                'tipo_movimiento' => 'salida',
+                'cantidad' => $cantidad,
+                'fecha_movimiento' => date('Y-m-d'),
+                'motivo' => 'Uso en labor: ' . ($labor['tipo_labor'] ?? 'Sin tipo'),
+                'responsable' => $personal['nombre_completo'] ?? 'Desconocido'
+            ]);
+        }
+        
+        return $resultado;
     }
 
     /**
-     * Actualiza la cantidad de un insumo en una labor
+     * Actualiza la cantidad de un insumo en una labor y ajusta el stock
      */
-    public function actualizarCantidad(int $laborId, int $insumoId, float $cantidad)
+    public function actualizarCantidad(int $laborId, int $insumoId, float $cantidadNueva)
     {
-        return $this->where('id_labor', $laborId)
-                   ->where('id_insumo', $insumoId)
-                   ->set('cantidad', $cantidad)
-                   ->update();
+        // Usar query directa por problema con clave primaria compuesta
+        $db = \Config\Database::connect();
+        
+        // Obtener la cantidad anterior
+        $laborInsumo = $db->table($this->table)
+                         ->where('id_labor', $laborId)
+                         ->where('id_insumo', $insumoId)
+                         ->get()
+                         ->getRowArray();
+        
+        if (!$laborInsumo) {
+            return false;
+        }
+        
+        $cantidadAnterior = (float)$laborInsumo['cantidad'];
+        $diferencia = $cantidadNueva - $cantidadAnterior;
+        
+        // Actualizar la cantidad en la relación labor-insumo
+        $resultado = $db->table($this->table)
+                       ->where('id_labor', $laborId)
+                       ->where('id_insumo', $insumoId)
+                       ->update(['cantidad' => $cantidadNueva]);
+        
+        // Ajustar el stock: si aumentó la cantidad, descontar más; si disminuyó, devolver
+        if ($resultado && $diferencia != 0) {
+            $db->table('insumos')
+               ->where('id_insumo', $insumoId)
+               ->set('stock', 'stock - (' . $diferencia . ')', false)
+               ->update();
+        }
+        
+        return $resultado;
     }
 
     /**
-     * Elimina un insumo de una labor
+     * Elimina un insumo de una labor y devuelve el stock
+     */
+    public function eliminarInsumoDeLabor(int $laborId, int $insumoId)
+    {
+        $db = \Config\Database::connect();
+        
+        // Obtener la cantidad antes de eliminar
+        $laborInsumo = $db->table($this->table)
+                         ->where('id_labor', $laborId)
+                         ->where('id_insumo', $insumoId)
+                         ->get()
+                         ->getRowArray();
+        
+        if (!$laborInsumo) {
+            return false;
+        }
+        
+        $cantidad = (float)$laborInsumo['cantidad'];
+        
+        // Eliminar la relación
+        $resultado = $db->table($this->table)
+                       ->where('id_labor', $laborId)
+                       ->where('id_insumo', $insumoId)
+                       ->delete();
+        
+        // Devolver el stock al insumo
+        if ($resultado && $cantidad > 0) {
+            $db->table('insumos')
+               ->where('id_insumo', $insumoId)
+               ->set('stock', 'stock + ' . $cantidad, false)
+               ->update();
+        }
+        
+        return $resultado;
+    }
+    
+    /**
+     * Método antiguo (mantener por compatibilidad)
+     * @deprecated Use eliminarInsumoDeLabor() instead
      */
     public function eliminarInsumoDeLaor(int $laborId, int $insumoId)
     {
-        return $this->where('id_labor', $laborId)
-                   ->where('id_insumo', $insumoId)
-                   ->delete();
+        return $this->eliminarInsumoDeLabor($laborId, $insumoId);
     }
 
     /**

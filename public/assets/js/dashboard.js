@@ -70,21 +70,26 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function initializeCharts() {
-    // Chart 1: Labores Realizadas (Line Chart)
-    const ctx1 = document.getElementById('laboresChart');
+    // Chart 1: Labores por Sector (Últimos 30 días)
+    const ctx1 = document.getElementById('laborsChart');
     if (ctx1) {
+        const laboresData = window.dashboardData?.laboresPorSector || [];
+        
+        // Preparar datos para el gráfico
+        const labels = laboresData.map(item => item.nombre_sector || 'Sin nombre');
+        const data = laboresData.map(item => parseInt(item.total_labores) || 0);
+        const horas = laboresData.map(item => parseFloat(item.total_horas) || 0);
+
         new Chart(ctx1, {
-            type: 'line',
+            type: 'bar',
             data: {
-                labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                labels: labels.length > 0 ? labels : ['Sin datos'],
                 datasets: [{
-                    label: 'Labores Completadas',
-                    data: [12, 19, 15, 25, 22, 30],
+                    label: 'Labores Realizadas',
+                    data: data.length > 0 ? data : [0],
+                    backgroundColor: 'rgba(114, 47, 55, 0.8)',
                     borderColor: '#722F37',
-                    backgroundColor: 'rgba(114, 47, 55, 0.1)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4
+                    borderWidth: 2
                 }]
             },
             options: {
@@ -93,11 +98,25 @@ function initializeCharts() {
                 plugins: {
                     legend: {
                         display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const index = context.dataIndex;
+                                if (horas[index]) {
+                                    return `Horas: ${horas[index].toFixed(1)}`;
+                                }
+                                return '';
+                            }
+                        }
                     }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        },
                         grid: {
                             color: 'rgba(0,0,0,0.1)'
                         }
@@ -112,20 +131,23 @@ function initializeCharts() {
         });
     }
 
-    // Chart 2: Workers Distribution (Doughnut Chart)
+    // Chart 2: Distribución de Personal (Doughnut Chart)
     const ctx2 = document.getElementById('workersChart');
     if (ctx2) {
+        const personalData = window.dashboardData?.distribucionPersonal || [];
+        
+        // Preparar datos para el gráfico
+        const labels = personalData.map(item => item.nombre_rol || 'Sin rol');
+        const data = personalData.map(item => parseInt(item.total) || 0);
+        const colors = personalData.map(item => item.color || '#17a2b8');
+
         new Chart(ctx2, {
             type: 'doughnut',
             data: {
-                labels: ['Activos', 'Inactivos', 'Temporales'],
+                labels: labels.length > 0 ? labels : ['Sin datos'],
                 datasets: [{
-                    data: [45, 8, 12],
-                    backgroundColor: [
-                        '#27AE60',
-                        '#E74C3C',
-                        '#F39C12'
-                    ],
+                    data: data.length > 0 ? data : [1],
+                    backgroundColor: colors.length > 0 ? colors : ['#cccccc'],
                     borderWidth: 0
                 }]
             },
@@ -137,7 +159,21 @@ function initializeCharts() {
                         position: 'bottom',
                         labels: {
                             padding: 20,
-                            usePointStyle: true
+                            usePointStyle: true,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
                         }
                     }
                 }

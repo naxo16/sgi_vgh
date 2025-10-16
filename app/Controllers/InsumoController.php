@@ -87,11 +87,6 @@ class InsumoController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
-            return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
-        }
-
         $datos = [
             'nombre_insumo' => $this->request->getPost('nombre_insumo'),
             'unidad' => $this->request->getPost('unidad'),
@@ -155,11 +150,6 @@ class InsumoController extends BaseController
     {
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
-
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
-            return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
-        }
 
         $insumo = $this->insumoModel->find($id);
         if (!$insumo) {
@@ -315,12 +305,27 @@ class InsumoController extends BaseController
             $insumos = $this->insumoModel->getInsumosConFiltros($filtros);
             $total = $this->insumoModel->contarInsumosConFiltros($filtros);
 
+            // Mapear campos para compatibilidad con el frontend
+            $insumosMapeados = array_map(function($insumo) {
+                return [
+                    'id_insumo' => $insumo['id_insumo'],
+                    'nombre_insumo' => $insumo['nombre_insumo'],
+                    'unidad' => $insumo['unidad'],
+                    'unidad_medida' => $insumo['unidad'], // Alias para compatibilidad
+                    'stock' => $insumo['stock'],
+                    'stock_actual' => $insumo['stock'], // Alias para compatibilidad
+                    'precio_unitario' => $insumo['precio_unitario'],
+                    'categoria' => $insumo['categoria'],
+                    'valor_total' => $insumo['stock'] * $insumo['precio_unitario']
+                ];
+            }, $insumos);
+
             // Obtener estadísticas
             $estadisticas = $this->insumoModel->getEstadisticas();
 
             return $this->response->setJSON([
                 'success' => true,
-                'data' => $insumos,
+                'data' => $insumosMapeados,
                 'total' => $total,
                 'pagina_actual' => $filtros['pagina'],
                 'total_paginas' => ceil($total / $filtros['limite']),

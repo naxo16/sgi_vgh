@@ -14,6 +14,22 @@ document.addEventListener('DOMContentLoaded', function() {
     if (filtroTipo) filtroTipo.addEventListener('change', cargarSectores);
     const filtroEstado = document.getElementById('filtroEstado');
     if (filtroEstado) filtroEstado.addEventListener('change', cargarSectores);
+
+    // Delegación de eventos para botones de eliminar
+    const tablaSectores = document.getElementById('tablaSectores');
+    if (tablaSectores) {
+        tablaSectores.addEventListener('click', function(e) {
+            // Buscar si el click fue en un botón de eliminar o su icono hijo
+            const botonEliminar = e.target.closest('.btn-eliminar-sector');
+            if (botonEliminar) {
+                e.preventDefault();
+                const id = botonEliminar.getAttribute('data-id');
+                const nombre = botonEliminar.getAttribute('data-nombre');
+                console.log('Click delegado en eliminar sector:', id, nombre);
+                confirmarEliminacion(id, nombre);
+            }
+        });
+    }
 });
 
 // Función debounce para optimizar búsquedas
@@ -121,8 +137,9 @@ function mostrarSectores(sectores) {
                        class="btn btn-outline-warning" title="Editar">
                         <i class="fas fa-edit"></i>
                     </a>
-                    <button type="button" class="btn btn-outline-danger" 
-                            onclick="confirmarEliminacion(${sector.id_sector}, ${JSON.stringify(sector.nombre_sector)})" 
+                    <button type="button" class="btn btn-outline-danger btn-eliminar-sector" 
+                            data-id="${sector.id_sector}"
+                            data-nombre="${sanitizeHTML(sector.nombre_sector)}"
                             title="Eliminar">
                         <i class="fas fa-trash"></i>
                     </button>
@@ -223,8 +240,12 @@ function limpiarFiltros() {
 }
 
 function confirmarEliminacion(id, nombre) {
+    console.log('confirmarEliminacion llamada con:', id, nombre);
     if (confirm(`¿Está seguro de que desea eliminar el sector "${nombre}"?\n\nEsta acción no se puede deshacer y también eliminará todas las labores asociadas a este sector.`)) {
+        console.log('Usuario confirmó eliminación');
         eliminarSector(id);
+    } else {
+        console.log('Usuario canceló eliminación');
     }
 }
 

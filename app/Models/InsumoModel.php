@@ -127,7 +127,21 @@ class InsumoModel extends Model
      */
     public function getInsumosActivos()
     {
-        return $this->findAll();
+        $insumos = $this->findAll();
+        
+        // Mapear campos para compatibilidad con el frontend
+        return array_map(function($insumo) {
+            return [
+                'id_insumo' => $insumo['id_insumo'],
+                'nombre_insumo' => $insumo['nombre_insumo'],
+                'unidad' => $insumo['unidad'],
+                'unidad_medida' => $insumo['unidad'], // Alias para compatibilidad
+                'stock' => $insumo['stock'],
+                'stock_actual' => $insumo['stock'], // Alias para compatibilidad
+                'precio_unitario' => $insumo['precio_unitario'],
+                'categoria' => $insumo['categoria'] ?? ''
+            ];
+        }, $insumos);
     }
 
     /**
@@ -202,8 +216,31 @@ class InsumoModel extends Model
     {
         $db = \Config\Database::connect();
         
+        // Total de insumos
+        $totalInsumos = $this->countAll();
+        
+        // Insumos disponibles (stock > 0)
+        $insumosDisponibles = $db->table($this->table)
+            ->where('stock >', 0)
+            ->countAllResults();
+        
+        // Stock bajo (stock < 10) - criterio fijo ya que no existe stock_minimo
+        $stockBajo = $db->table($this->table)
+            ->where('stock <', 10)
+            ->where('stock >', 0) // Solo contar los que tienen algo de stock
+            ->countAllResults();
+        
+        // Valor total del inventario (stock * precio_unitario)
+        $valorInventario = $db->query("
+            SELECT COALESCE(SUM(stock * precio_unitario), 0) as valor_total
+            FROM {$this->table}
+        ")->getRow();
+        
         return [
-            'total_insumos' => $this->countAll(),
+            'total_insumos' => $totalInsumos,
+            'insumos_disponibles' => $insumosDisponibles,
+            'stock_bajo' => $stockBajo,
+            'valor_inventario' => $valorInventario ? (float)$valorInventario->valor_total : 0,
             'insumos_por_unidad' => $db->table($this->table)
                 ->select('unidad, COUNT(*) as cantidad')
                 ->groupBy('unidad')

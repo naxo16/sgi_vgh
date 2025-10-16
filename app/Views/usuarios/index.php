@@ -200,24 +200,30 @@ function cambiarEstado(id, username, estadoActual) {
 
 function confirmarEliminacion(id, username) {
     if (confirm(`¿Está seguro de que desea eliminar al usuario "${username}"?\n\nEsta acción no se puede deshacer.`)) {
-        $.ajax({
-            url: `<?= base_url('/usuarios/eliminar/') ?>${id}`,
-            type: 'DELETE',
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            success: function(response) {
-                if (response.success) {
-                    showAlert('Usuario eliminado correctamente', 'success');
-                    location.reload();
-                } else {
-                    showAlert('Error al eliminar usuario: ' + response.message, 'error');
-                }
-            },
-            error: function() {
-                showAlert('Error de conexión al eliminar usuario', 'error');
-            }
-        });
+        // Crear formulario para enviar DELETE
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `<?= base_url('/usuarios/eliminar/') ?>${id}`;
+        
+        // Agregar token CSRF dinámicamente desde meta tags
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const csrfName = document.querySelector('meta[name="csrf-token-name"]').getAttribute('content');
+        
+        const csrfField = document.createElement('input');
+        csrfField.type = 'hidden';
+        csrfField.name = csrfName;
+        csrfField.value = csrfToken;
+        form.appendChild(csrfField);
+        
+        // Agregar método DELETE
+        const methodField = document.createElement('input');
+        methodField.type = 'hidden';
+        methodField.name = '_method';
+        methodField.value = 'DELETE';
+        form.appendChild(methodField);
+        
+        document.body.appendChild(form);
+        form.submit();
     }
 }
 

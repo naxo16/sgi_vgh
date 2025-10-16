@@ -15,7 +15,8 @@ class UsuarioModel extends Model
     protected $allowedFields = [
         'username', 
         'password', 
-        'email', 
+        'email',
+        'nombre_completo',
         'is_active', 
         'rol_id', 
         'personal_id'
@@ -28,10 +29,11 @@ class UsuarioModel extends Model
 
     // Validation
     protected $validationRules = [
-        'username' => 'required|max_length[50]|is_unique[usuarios.username]|alpha_numeric_punct',
+        'username' => 'required|max_length[50]|is_unique[usuarios.username,id_usuario,{id_usuario}]|alpha_numeric_punct',
         'password' => 'required|min_length[8]|max_length[255]',
-        'email' => 'permit_empty|max_length[100]|valid_email|is_unique[usuarios.email]',
-        'is_active' => 'permit_empty|in_list[0,1]',
+        'nombre_completo' => 'permit_empty|max_length[150]',
+        'email' => 'permit_empty|max_length[100]|valid_email|is_unique[usuarios.email,id_usuario,{id_usuario}]',
+        'is_active' => 'permit_empty', // Permitir cualquier valor (se convertirá a boolean)
         'rol_id' => 'required|integer|is_not_unique[roles.id_rol]',
         'personal_id' => 'permit_empty|integer|is_not_unique[personal.id_personal]'
     ];
@@ -47,6 +49,9 @@ class UsuarioModel extends Model
             'required' => 'La contraseña es obligatoria',
             'min_length' => 'La contraseña debe tener al menos 8 caracteres',
             'max_length' => 'La contraseña no puede exceder 255 caracteres'
+        ],
+        'nombre_completo' => [
+            'max_length' => 'El nombre completo no puede exceder 150 caracteres'
         ],
         'email' => [
             'max_length' => 'El email no puede exceder 100 caracteres',
@@ -163,15 +168,14 @@ class UsuarioModel extends Model
      */
     public function autenticar(string $username, string $password)
     {
-        // Buscar usuario activo
-        $usuario = $this->select('usuarios.*, roles.nombre_rol, personal.nombre_completo')
+        // Buscar usuario activo con su rol
+        $usuario = $this->select('usuarios.*, roles.nombre_rol')
                        ->join('roles', 'roles.id_rol = usuarios.rol_id')
-                       ->join('personal', 'personal.id_personal = usuarios.personal_id', 'left')
-                       ->where('username', $username)
-                       ->where('is_active', true)
+                       ->where('usuarios.username', $username)
+                       ->where('usuarios.is_active', true)
                        ->first();
 
-        if ($usuario && password_verify($password, $usuario['password'])) {
+        if ($usuario && isset($usuario['password']) && password_verify($password, $usuario['password'])) {
             // Remover contraseña del resultado
             unset($usuario['password']);
             return $usuario;
@@ -185,9 +189,8 @@ class UsuarioModel extends Model
      */
     public function getUsuariosCompletos()
     {
-        return $this->select('usuarios.id_usuario, usuarios.username, usuarios.email, usuarios.is_active, roles.nombre_rol, personal.nombre_completo')
+        return $this->select('usuarios.id_usuario, usuarios.username, usuarios.nombre_completo, usuarios.email, usuarios.is_active, roles.nombre_rol')
                    ->join('roles', 'roles.id_rol = usuarios.rol_id')
-                   ->join('personal', 'personal.id_personal = usuarios.personal_id', 'left')
                    ->findAll();
     }
 

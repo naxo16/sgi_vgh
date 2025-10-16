@@ -156,5 +156,36 @@ $(document).ready(function() {
         console.log('Error al cargar roles');
     });
 });
+
+// Función para confirmar y eliminar personal
+function confirmDelete(url, mensaje) {
+    if (confirm(mensaje)) {
+        // Crear formulario oculto para enviar DELETE
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        
+        // Agregar campo _method para DELETE
+        const methodField = document.createElement('input');
+        methodField.type = 'hidden';
+        methodField.name = '_method';
+        methodField.value = 'DELETE';
+        form.appendChild(methodField);
+        
+        // Agregar token CSRF dinámicamente desde meta tags
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const csrfName = document.querySelector('meta[name="csrf-token-name"]').getAttribute('content');
+        
+        const csrfField = document.createElement('input');
+        csrfField.type = 'hidden';
+        csrfField.name = csrfName;
+        csrfField.value = csrfToken;
+        form.appendChild(csrfField);
+        
+        // Agregar al body y enviar
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
 </script>
 <?= $this->endSection() ?>

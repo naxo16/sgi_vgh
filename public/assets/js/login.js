@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function() {
             hideError();
 
             // Usar la ruta correcta
-            const url = window.location.origin + '/sgi_vgh/public/authenticate';
+            const url = window.location.origin + '/sgi_vgh/authenticate';
             
             console.log('URL de autenticación:', url);
 

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Sectores</title>
+</head>
+<body>
+    <h1>Debug de Botones de Sectores</h1>
+    
+    <button type="button" class="btn-eliminar-sector" 
+            data-id="1"
+            data-nombre="Test Sector"
+            onclick="alert('Click directo funciona')">
+        Test Click Directo
+    </button>
+
+    <br><br>
+
+    <button type="button" class="btn-eliminar-sector-2" 
+            data-id="2"
+            data-nombre="Test Sector 2">
+        Test Event Listener
+    </button>
+
+    <script>
+        console.log('Script cargado');
+        
+        // Test 1: Click directo (debería funcionar)
+        
+        // Test 2: Event listener
+        const boton2 = document.querySelector('.btn-eliminar-sector-2');
+        if (boton2) {
+            console.log('Botón 2 encontrado');
+            boton2.addEventListener('click', function() {
+                alert('Event listener funciona! ID: ' + this.getAttribute('data-id'));
+            });
+        } else {
+            console.log('Botón 2 NO encontrado');
+        }
+    </script>
+</body>
+</html>

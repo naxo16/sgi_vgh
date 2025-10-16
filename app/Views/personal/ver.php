@@ -208,12 +208,15 @@ function confirmarEliminacion(id) {
         form.method = 'POST';
         form.action = '<?= base_url('/personal/eliminar/') ?>' + id;
         
-        // Agregar token CSRF
-        const csrfToken = document.createElement('input');
-        csrfToken.type = 'hidden';
-        csrfToken.name = '<?= csrf_token() ?>';
-        csrfToken.value = '<?= csrf_hash() ?>';
-        form.appendChild(csrfToken);
+        // Agregar token CSRF dinámicamente desde meta tags
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const csrfName = document.querySelector('meta[name="csrf-token-name"]').getAttribute('content');
+        
+        const csrfField = document.createElement('input');
+        csrfField.type = 'hidden';
+        csrfField.name = csrfName;
+        csrfField.value = csrfToken;
+        form.appendChild(csrfField);
         
         // Agregar método DELETE
         const methodField = document.createElement('input');

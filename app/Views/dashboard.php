@@ -99,11 +99,11 @@
               <i class="fas fa-users"></i>
             </div>
           </div>
-          <div class="kpi-value">47</div>
+          <div class="kpi-value"><?= $estadisticas['trabajadores_activos'] ?></div>
           <div class="kpi-label">Trabajadores Activos</div>
-          <div class="kpi-change positive">
-            <i class="fas fa-arrow-up"></i>
-            +3 este mes
+          <div class="kpi-change <?= $estadisticas['cambio_trabajadores'] >= 0 ? 'positive' : 'negative' ?>">
+            <i class="fas fa-arrow-<?= $estadisticas['cambio_trabajadores'] >= 0 ? 'up' : 'down' ?>"></i>
+            <?= $estadisticas['cambio_trabajadores'] >= 0 ? '+' : '' ?><?= $estadisticas['cambio_trabajadores'] ?> este mes
           </div>
         </div>
 
@@ -113,11 +113,11 @@
               <i class="fas fa-seedling"></i>
             </div>
           </div>
-          <div class="kpi-value">156</div>
+          <div class="kpi-value"><?= $estadisticas['labores_registradas'] ?></div>
           <div class="kpi-label">Labores Registradas</div>
-          <div class="kpi-change positive">
-            <i class="fas fa-arrow-up"></i>
-            +12 esta semana
+          <div class="kpi-change <?= $estadisticas['cambio_labores'] >= 0 ? 'positive' : 'negative' ?>">
+            <i class="fas fa-arrow-<?= $estadisticas['cambio_labores'] >= 0 ? 'up' : 'down' ?>"></i>
+            <?= $estadisticas['cambio_labores'] >= 0 ? '+' : '' ?><?= number_format($estadisticas['cambio_labores'], 1) ?>% esta semana
           </div>
         </div>
 
@@ -127,11 +127,22 @@
               <i class="fas fa-boxes"></i>
             </div>
           </div>
-          <div class="kpi-value">$2.4M</div>
+          <div class="kpi-value">
+            <?php 
+            $valor = $estadisticas['insumos_consumidos'];
+            if ($valor >= 1000000) {
+                echo '$' . number_format($valor / 1000000, 1) . 'M';
+            } elseif ($valor >= 1000) {
+                echo '$' . number_format($valor / 1000, 1) . 'K';
+            } else {
+                echo '$' . number_format($valor, 0);
+            }
+            ?>
+          </div>
           <div class="kpi-label">Insumos Consumidos</div>
-          <div class="kpi-change negative">
-            <i class="fas fa-arrow-down"></i>
-            -5% vs mes anterior
+          <div class="kpi-change <?= $estadisticas['cambio_insumos'] >= 0 ? 'negative' : 'positive' ?>">
+            <i class="fas fa-arrow-<?= $estadisticas['cambio_insumos'] >= 0 ? 'up' : 'down' ?>"></i>
+            <?= $estadisticas['cambio_insumos'] >= 0 ? '+' : '' ?><?= number_format($estadisticas['cambio_insumos'], 1) ?>% vs mes anterior
           </div>
         </div>
 
@@ -141,11 +152,11 @@
               <i class="fas fa-map-marked-alt"></i>
             </div>
           </div>
-          <div class="kpi-value">12</div>
+          <div class="kpi-value"><?= $estadisticas['sectores_activos'] ?></div>
           <div class="kpi-label">Sectores Activos</div>
           <div class="kpi-change positive">
             <i class="fas fa-arrow-up"></i>
-            100% operativos
+            <?= $estadisticas['porcentaje_sectores'] ?>% operativos
           </div>
         </div>
       </div>
@@ -180,35 +191,36 @@
           Actividad Reciente
         </h3>
         
-        <div class="activity-item">
-          <div class="activity-icon labor">
-            <i class="fas fa-seedling"></i>
+        <?php if (!empty($actividadReciente)): ?>
+          <?php foreach ($actividadReciente as $actividad): ?>
+            <div class="activity-item">
+              <div class="activity-icon <?= $actividad['tipo'] ?>">
+                <i class="fas <?= $actividad['icono'] ?>"></i>
+              </div>
+              <div class="activity-content">
+                <div class="activity-title"><?= esc($actividad['titulo']) ?></div>
+                <div class="activity-time">
+                  <?= esc($actividad['tiempo']) ?>
+                  <?php if (!empty($actividad['responsable'])): ?>
+                    - <?= esc($actividad['responsable']) ?>
+                  <?php else: ?>
+                    - <?= esc($actividad['subtitulo']) ?>
+                  <?php endif; ?>
+                </div>
+              </div>
+            </div>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <div class="activity-item">
+            <div class="activity-icon labor">
+              <i class="fas fa-info-circle"></i>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">No hay actividad reciente</div>
+              <div class="activity-time">Comienza registrando labores, personal o insumos</div>
+            </div>
           </div>
-          <div class="activity-content">
-            <div class="activity-title">Nueva labor registrada: Poda en Sector Norte</div>
-            <div class="activity-time">Hace 2 horas - Juan Pérez</div>
-          </div>
-        </div>
-
-        <div class="activity-item">
-          <div class="activity-icon worker">
-            <i class="fas fa-user-plus"></i>
-          </div>
-          <div class="activity-content">
-            <div class="activity-title">Nuevo trabajador registrado: María González</div>
-            <div class="activity-time">Hace 4 horas - Recursos Humanos</div>
-          </div>
-        </div>
-
-        <div class="activity-item">
-          <div class="activity-icon supply">
-            <i class="fas fa-box"></i>
-          </div>
-          <div class="activity-content">
-            <div class="activity-title">Consumo de insumos: Fertilizante orgánico</div>
-            <div class="activity-time">Hace 6 horas - Sector Sur</div>
-          </div>
-        </div>
+        <?php endif; ?>
       </div>
 
       <!-- Module Cards -->
@@ -309,6 +321,12 @@
   <script>
     // Bootstrap base URL for front-end scripts
     window.BASE_URL = '<?= base_url('/') ?>'.replace(/\/+$/,'');
+    
+    // Datos dinámicos del dashboard
+    window.dashboardData = {
+      laboresPorSector: <?= json_encode($laboresPorSector) ?>,
+      distribucionPersonal: <?= json_encode($distribucionPersonal) ?>
+    };
   </script>
   <script src="<?= base_url('assets/js/dashboard.js') ?>"></script>
   <script>

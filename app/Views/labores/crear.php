@@ -165,11 +165,11 @@
 <?= $this->section('scripts') ?>
 <script>
 let contadorInsumos = 0;
-let insumosDisponibles = [];
+let insumosDisponibles = <?= json_encode($insumos ?? []) ?>;
 
 $(document).ready(function() {
-    // Cargar insumos disponibles
-    cargarInsumos();
+    // Los insumos ya vienen del servidor, no necesitamos cargarlos por AJAX
+    console.log('Insumos disponibles:', insumosDisponibles);
     
     // Validación del formulario
     const form = document.querySelector('.needs-validation');
@@ -209,6 +209,8 @@ $(document).ready(function() {
     });
 });
 
+// Función ya no necesaria - los insumos vienen del servidor
+/*
 function cargarInsumos() {
     $.get('/insumos/listar', function(data) {
         if (data.success && data.data) {
@@ -218,6 +220,7 @@ function cargarInsumos() {
         console.error('Error al cargar insumos');
     });
 }
+*/
 
 function agregarInsumo() {
     if (insumosDisponibles.length === 0) {

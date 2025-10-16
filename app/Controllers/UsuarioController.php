@@ -9,11 +9,13 @@ use App\Models\RolModel;
     {
         protected $usuarioModel;
         protected $rolModel;
+        protected $db;
 
         public function __construct()
         {
             $this->usuarioModel = new UsuarioModel();
             $this->rolModel = new RolModel();
+            $this->db = \Config\Database::connect();
             helper(['form', 'url', 'security']);
         }
 
@@ -69,18 +71,19 @@ use App\Models\RolModel;
             $redirect = $this->verificarAutenticacion();
             if ($redirect) return $redirect;
 
-            // Validar token CSRF
-            if (!$this->validate(['csrf_token' => 'required'])) {
-                return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
-            }
-
+            // CSRF se valida automáticamente por CodeIgniter cuando está habilitado en Config\Filters
+            
+            // Convertir checkbox a booleano (PostgreSQL espera boolean)
+            $isActive = $this->request->getPost('activo') ? true : false;
+            
+            // Datos del usuario (solo campos que existen en la tabla usuarios)
             $datos = [
                 'username' => $this->request->getPost('username'),
-                'password' => $this->request->getPost('password'),
+                'password' => $this->request->getPost('password'), // El modelo lo hasheará automáticamente
                 'nombre_completo' => $this->request->getPost('nombre_completo'),
                 'email' => $this->request->getPost('email'),
-                'rol_id' => $this->request->getPost('id_rol'),
-                'is_active' => $this->request->getPost('activo') ? 1 : 0
+                'rol_id' => $this->request->getPost('id_rol') ?? $this->request->getPost('rol_id'),
+                'is_active' => $isActive
             ];
 
             if ($this->usuarioModel->insert($datos)) {
@@ -98,10 +101,20 @@ use App\Models\RolModel;
             $redirect = $this->verificarAutenticacion();
             if ($redirect) return $redirect;
 
+            // Obtener usuario directamente (ya tiene nombre_completo en su propia tabla)
             $usuario = $this->usuarioModel->find($id);
+
             if (!$usuario) {
                 throw new \CodeIgniter\Exceptions\PageNotFoundException('Usuario no encontrado');
             }
+
+            // Agregar campos faltantes con valores por defecto
+            $usuario['nombre_completo'] = $usuario['nombre_completo'] ?? '';
+            $usuario['email'] = $usuario['email'] ?? '';
+            $usuario['is_active'] = $usuario['is_active'] ?? 1;
+            $usuario['id_rol'] = $usuario['rol_id'] ?? null; // Mapear para compatibilidad
+            $usuario['created_at'] = $usuario['created_at'] ?? date('Y-m-d H:i:s');
+            $usuario['updated_at'] = $usuario['updated_at'] ?? date('Y-m-d H:i:s');
 
             $data = [
                 'usuario' => $usuario,
@@ -120,28 +133,29 @@ use App\Models\RolModel;
             $redirect = $this->verificarAutenticacion();
             if ($redirect) return $redirect;
 
-            // Validar token CSRF
-            if (!$this->validate(['csrf_token' => 'required'])) {
-                return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
-            }
+            // CSRF se valida automáticamente por CodeIgniter cuando está habilitado en Config\Filters
 
             $usuario = $this->usuarioModel->find($id);
             if (!$usuario) {
                 throw new \CodeIgniter\Exceptions\PageNotFoundException('Usuario no encontrado');
             }
 
+            // Convertir checkbox a booleano (PostgreSQL espera boolean)
+            $isActive = $this->request->getPost('activo') ? true : false;
+
+            // Datos del usuario (solo campos que existen en la tabla usuarios)
             $datos = [
                 'username' => $this->request->getPost('username'),
                 'nombre_completo' => $this->request->getPost('nombre_completo'),
                 'email' => $this->request->getPost('email'),
-                'rol_id' => $this->request->getPost('rol_id'),
-                'is_active' => $this->request->getPost('activo') ? 1 : 0
+                'rol_id' => $this->request->getPost('rol_id') ?? $this->request->getPost('id_rol'),
+                'is_active' => $isActive
             ];
 
             // Solo actualizar contraseña si se proporciona una nueva
             $nuevaPassword = $this->request->getPost('password');
             if (!empty($nuevaPassword)) {
-                $datos['password'] = password_hash($nuevaPassword, PASSWORD_DEFAULT);
+                $datos['password'] = $nuevaPassword; // El modelo lo hasheará automáticamente
             }
 
             if ($this->usuarioModel->update($id, $datos)) {
@@ -159,26 +173,22 @@ use App\Models\RolModel;
             $redirect = $this->verificarAutenticacion();
             if ($redirect) return $redirect;
 
-            // Solo permitir DELETE
-            if ($this->request->getMethod() !== 'delete') {
-                return $this->response->setJSON(['success' => false, 'message' => 'Método no permitido']);
-            }
-
+            // La ruta ya valida el método, no necesitamos validar aquí
             $usuario = $this->usuarioModel->find($id);
             if (!$usuario) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Usuario no encontrado']);
+                return redirect()->back()->with('error', 'Usuario no encontrado');
             }
 
             // No permitir eliminar el usuario actual (compatibilidad con session keys)
             $currentUserId = session()->get('usuario_id') ?? session()->get('user_id');
             if ($id == $currentUserId) {
-                return $this->response->setJSON(['success' => false, 'message' => 'No puede eliminar su propio usuario']);
+                return redirect()->back()->with('error', 'No puede eliminar su propio usuario');
             }
 
             if ($this->usuarioModel->delete($id)) {
-                return $this->response->setJSON(['success' => true, 'message' => 'Usuario eliminado exitosamente']);
+                return redirect()->to('/usuarios')->with('success', 'Usuario eliminado exitosamente');
             } else {
-                return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar usuario']);
+                return redirect()->back()->with('error', 'Error al eliminar usuario');
             }
         }
 
@@ -190,13 +200,24 @@ use App\Models\RolModel;
             $redirect = $this->verificarAutenticacion();
             if ($redirect) return $redirect;
 
-            $usuario = $this->usuarioModel->select('usuarios.*, roles.nombre_rol')
-                                         ->join('roles', 'roles.id_rol = usuarios.rol_id')
+            // Obtener usuario con JOIN a roles y personal para obtener nombre_completo
+            $usuario = $this->usuarioModel
+                                         ->select('usuarios.*, roles.nombre_rol, personal.nombre_completo')
+                                         ->join('roles', 'roles.id_rol = usuarios.rol_id', 'left')
+                                         ->join('personal', 'personal.id_personal = usuarios.personal_id', 'left')
                                          ->find($id);
 
             if (!$usuario) {
                 throw new \CodeIgniter\Exceptions\PageNotFoundException('Usuario no encontrado');
             }
+
+            // Agregar campos faltantes con valores por defecto
+            $usuario['nombre_completo'] = $usuario['nombre_completo'] ?? $usuario['username'];
+            $usuario['email'] = $usuario['email'] ?? '';
+            $usuario['is_active'] = $usuario['is_active'] ?? 1;
+            $usuario['created_at'] = $usuario['created_at'] ?? date('Y-m-d H:i:s');
+            $usuario['updated_at'] = $usuario['updated_at'] ?? date('Y-m-d H:i:s');
+            $usuario['ultimo_acceso'] = $usuario['ultimo_acceso'] ?? null;
 
             $data = [
                 'usuario' => $usuario,

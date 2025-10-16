@@ -179,12 +179,12 @@
 <?= $this->section('scripts') ?>
 <script>
 let contadorInsumos = 0;
-let insumosDisponibles = [];
+let insumosDisponibles = <?= json_encode($insumos ?? []) ?>;
 let insumosExistentes = <?= json_encode($insumos_labor ?? []) ?>;
 
 $(document).ready(function() {
-    // Cargar insumos disponibles
-    cargarInsumos();
+    // Los insumos ya vienen del servidor
+    console.log('Insumos disponibles:', insumosDisponibles);
     
     // Cargar insumos existentes
     cargarInsumosExistentes();
@@ -230,6 +230,8 @@ $(document).ready(function() {
     });
 });
 
+// Función ya no necesaria - los insumos vienen del servidor
+/*
 function cargarInsumos() {
     $.get('/insumos/listar', function(data) {
         if (data.success && data.data) {
@@ -239,6 +241,7 @@ function cargarInsumos() {
         console.error('Error al cargar insumos');
     });
 }
+*/
 
 function cargarInsumosExistentes() {
     if (insumosExistentes && insumosExistentes.length > 0) {

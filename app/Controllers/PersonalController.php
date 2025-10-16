@@ -148,6 +148,11 @@ class PersonalController extends BaseController
                 throw new \CodeIgniter\Exceptions\PageNotFoundException('Personal no encontrado');
             }
 
+            // Agregar campos faltantes
+            $personal['is_active'] = $personal['is_active'] ?? 1;
+            $personal['created_at'] = $personal['created_at'] ?? date('Y-m-d H:i:s');
+            $personal['updated_at'] = $personal['updated_at'] ?? date('Y-m-d H:i:s');
+
             $data = [
                 'personal' => $personal,
                 'roles' => $this->rolModel->getRolesActivos(),
@@ -202,23 +207,20 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        if ($this->request->getMethod() !== 'delete') {
-            return $this->response->setJSON(['success' => false, 'message' => 'Método no permitido']);
-        }
-
+        // La ruta ya valida que sea DELETE o POST, no necesitamos validar aquí
         try {
             $personal = $this->personalModel->find($id);
             if (!$personal) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Personal no encontrado']);
+                return redirect()->back()->with('error', 'Personal no encontrado');
             }
 
             if ($this->personalModel->delete($id)) {
-                return $this->response->setJSON(['success' => true, 'message' => 'Personal eliminado exitosamente']);
+                return redirect()->to('/personal')->with('success', 'Personal eliminado exitosamente');
             } else {
-                return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar personal']);
+                return redirect()->back()->with('error', 'Error al eliminar personal');
             }
         } catch (\Exception $e) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+            return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
         }
     }
 
@@ -238,6 +240,11 @@ class PersonalController extends BaseController
             if (!$personal) {
                 throw new \CodeIgniter\Exceptions\PageNotFoundException('Personal no encontrado');
             }
+
+            // Agregar campos faltantes
+            $personal['is_active'] = $personal['is_active'] ?? 1;
+            $personal['created_at'] = $personal['created_at'] ?? date('Y-m-d H:i:s');
+            $personal['updated_at'] = $personal['updated_at'] ?? date('Y-m-d H:i:s');
 
             $data = [
                 'personal' => $personal,
@@ -270,6 +277,19 @@ class PersonalController extends BaseController
                                           ->findAll();
 
             return $this->response->setJSON($personal);
+        } catch (\Exception $e) {
+            return $this->response->setJSON(['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Obtener roles para select (AJAX)
+     */
+    public function getRoles()
+    {
+        try {
+            $roles = $this->rolModel->getRolesActivos();
+            return $this->response->setJSON($roles);
         } catch (\Exception $e) {
             return $this->response->setJSON(['error' => $e->getMessage()]);
         }

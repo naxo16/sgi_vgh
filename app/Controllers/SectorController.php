@@ -433,4 +433,49 @@ class SectorController extends BaseController
             ]);
         }
     }
+
+    /**
+     * Obtener estadísticas generales de sectores (API)
+     */
+    public function estadisticasApi()
+    {
+        $redirect = $this->verificarAutenticacion();
+        if ($redirect) return $redirect;
+
+        try {
+            $db = \Config\Database::connect();
+            
+            // Total de sectores
+            $total_sectores = $this->sectorModel->countAll();
+            
+            // Sectores activos
+            $sectores_activos = $this->sectorModel->where('is_active', 1)->countAllResults(false);
+            
+            // Área total
+            $result = $this->sectorModel->selectSum('area_hectareas')->first();
+            $area_total = $result['area_hectareas'] ?? 0;
+            
+            // Labores del mes actual
+            $builder = $db->table('labores');
+            $labores_mes = $builder->where('EXTRACT(MONTH FROM fecha_labor)', date('n'))
+                                  ->where('EXTRACT(YEAR FROM fecha_labor)', date('Y'))
+                                  ->countAllResults();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'estadisticas' => [
+                    'total_sectores' => $total_sectores,
+                    'sectores_activos' => $sectores_activos,
+                    'area_total' => $area_total,
+                    'labores_mes' => $labores_mes
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error al obtener estadísticas: ' . $e->getMessage()
+            ]);
+        }
+    }
 }
