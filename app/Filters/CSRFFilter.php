@@ -19,15 +19,30 @@ class CSRFFilter implements FilterInterface
             return;
         }
 
+        // Nombre real del campo token que genera CodeIgniter
+        $tokenName = function_exists('csrf_token') ? csrf_token() : 'csrf_token';
+
         // Verificar si es una solicitud AJAX
         if ($request->isAJAX()) {
-            $token = $request->getHeaderLine('X-CSRF-TOKEN') ?: $request->getPost('csrf_token');
+            // Prefiere header X-CSRF-TOKEN, sino busca el campo POST con el nombre real
+            $token = $request->getHeaderLine('X-CSRF-TOKEN') ?: $request->getPost($tokenName);
         } else {
-            $token = $request->getPost('csrf_token');
+            $token = $request->getPost($tokenName);
         }
 
         // Verificar el token CSRF
-        if (!hash_equals(csrf_hash(), $token)) {
+        $expected = csrf_hash();
+        $passed = false;
+        if (is_string($token) && is_string($expected) && hash_equals($expected, $token)) {
+            $passed = true;
+        }
+
+        // Logs de depuración (no exponen el token, sólo presencia y resultado)
+        $headerPresent = !empty($request->getHeaderLine('X-CSRF-TOKEN')) ? 'yes' : 'no';
+        $postPresent = !empty($request->getPost(function_exists('csrf_token') ? csrf_token() : 'csrf_token')) ? 'yes' : 'no';
+        log_message('debug', "CSRFFilter: headerPresent={$headerPresent}, postPresent={$postPresent}, passed=" . ($passed ? 'yes' : 'no'));
+
+        if (!$passed) {
             if ($request->isAJAX()) {
                 return service('response')
                     ->setJSON(['success' => false, 'message' => 'Token CSRF inválido'])

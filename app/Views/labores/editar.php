@@ -257,10 +257,9 @@ function agregarInsumoExistente(insumo) {
                         <label class="form-label">Insumo</label>
                         <select class="form-select" name="insumos[${contadorInsumos}][insumo_id]" required>
                             <option value="${insumo.insumo_id}" selected>
-                                ${insumo.nombre_insumo} (Stock: ${insumo.stock_actual} ${insumo.unidad_medida})
+                                ${insumo.nombre_insumo} (Stock: ${insumo.stock_actual || 0} ${insumo.unidad_medida})
                             </option>
                         </select>
-                        <input type="hidden" name="insumos[${contadorInsumos}][id_labor_insumo]" value="${insumo.id_labor_insumo || ''}">
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Cantidad Utilizada</label>

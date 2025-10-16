@@ -132,17 +132,13 @@ let paginaActual = 1;
 let filtrosActivos = {};
 
 $(document).ready(function() {
+    // NO establecer fechas por defecto - mostrar todas las labores al inicio
+    // Los filtros de fecha quedan vacíos y el usuario puede aplicarlos si lo desea
+    
     // Cargar datos iniciales
     cargarPersonal();
     cargarSectores();
     cargarLabores();
-    
-    // Configurar fecha por defecto (último mes)
-    const hoy = new Date();
-    const hace30dias = new Date(hoy.getTime() - (30 * 24 * 60 * 60 * 1000));
-    
-    $('#filtro_fecha_desde').val(hace30dias.toISOString().split('T')[0]);
-    $('#filtro_fecha_hasta').val(hoy.toISOString().split('T')[0]);
 
     // Event listeners para filtros
     $('#filtro_fecha_desde, #filtro_fecha_hasta, #filtro_personal, #filtro_sector').on('change', function() {
@@ -346,9 +342,11 @@ function confirmarEliminacion(id) {
     if (confirm('¿Está seguro de que desea eliminar esta labor?\n\nEsta acción no se puede deshacer.')) {
         $.ajax({
             url: `<?= base_url('/labores/eliminar/') ?>${id}`,
-            type: 'DELETE',
+            type: 'POST',
+            data: getCsrf ? getCsrf() : {},
             headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest'
             },
             success: function(response) {
                 if (response.success) {
@@ -358,8 +356,9 @@ function confirmarEliminacion(id) {
                     showAlert('Error al eliminar la labor: ' + response.message, 'error');
                 }
             },
-            error: function() {
-                showAlert('Error de conexión al eliminar la labor', 'error');
+            error: function(xhr) {
+                const response = xhr.responseJSON || {};
+                showAlert('Error al eliminar la labor: ' + (response.message || 'Error de conexión'), 'error');
             }
         });
     }

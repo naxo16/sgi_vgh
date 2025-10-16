@@ -17,7 +17,8 @@ class LaborModel extends Model
         'id_personal', 
         'tipo_labor', 
         'id_sector', 
-        'comentarios'
+        'comentarios',
+        'horas_trabajadas'
     ];
 
     // Dates
@@ -111,9 +112,13 @@ class LaborModel extends Model
     public function getLaboresCompletas($filtros = null)
     {
         try {
-            $builder = $this->select('labores.*, personal.nombre_completo, sectores.nombre_sector')
-                            ->join('personal', 'personal.id_personal = labores.id_personal', 'left')
-                            ->join('sectores', 'sectores.id_sector = labores.id_sector', 'left');
+            // Usar builder fresco para evitar acumulación de condiciones
+            $db = \Config\Database::connect();
+            $builder = $db->table('labores');
+            
+            $builder->select('labores.*, personal.nombre_completo, sectores.nombre_sector')
+                    ->join('personal', 'personal.id_personal = labores.id_personal', 'left')
+                    ->join('sectores', 'sectores.id_sector = labores.id_sector', 'left');
 
             // Aplicar filtros si se proporcionan
             if ($filtros && is_array($filtros)) {
@@ -143,7 +148,7 @@ class LaborModel extends Model
                 }
             }
 
-            $result = $builder->orderBy('fecha_labor', 'DESC')->findAll();
+            $result = $builder->orderBy('labores.fecha_labor', 'DESC')->get()->getResultArray();
             return $result ?: [];
         } catch (\Exception $e) {
             log_message('error', 'Error en LaborModel::getLaboresCompletas: ' . $e->getMessage());

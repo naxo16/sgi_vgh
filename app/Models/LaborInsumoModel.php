@@ -60,7 +60,13 @@ class LaborInsumoModel extends Model
      */
     public function getInsumosPorLabor(int $laborId)
     {
-        return $this->select('labores_insumos.*, insumos.nombre_insumo, insumos.unidad')
+        return $this->select('labores_insumos.id_labor,
+                              labores_insumos.id_insumo as insumo_id,
+                              labores_insumos.cantidad as cantidad_utilizada,
+                              insumos.nombre_insumo,
+                              insumos.unidad as unidad_medida,
+                              insumos.stock as stock_actual,
+                              insumos.precio_unitario')
                    ->join('insumos', 'insumos.id_insumo = labores_insumos.id_insumo')
                    ->where('id_labor', $laborId)
                    ->findAll();

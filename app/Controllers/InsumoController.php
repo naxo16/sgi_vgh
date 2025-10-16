@@ -22,7 +22,8 @@ class InsumoController extends BaseController
      */
     private function verificarAutenticacion()
     {
-        if (!session()->get('usuario_logueado')) {
+        // Verificar tanto 'logged_in' como 'usuario_logueado' para compatibilidad
+        if (!session()->get('logged_in') && !session()->get('usuario_logueado')) {
             return redirect()->to('/');
         }
         return null;
@@ -36,8 +37,27 @@ class InsumoController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
+        // Obtener insumos y mapear nombres de columnas para la vista
+        $insumos = $this->insumoModel->findAll();
+        
+        // Mapear nombres de columnas de BD a nombres esperados por la vista
+        $insumosMapeados = array_map(function($insumo) {
+            return [
+                'id_insumo' => $insumo['id_insumo'],
+                'codigo_insumo' => $insumo['id_insumo'], // La vista espera codigo_insumo
+                'nombre_insumo' => $insumo['nombre_insumo'],
+                'unidad_medida' => $insumo['unidad'] ?? '', // La vista espera unidad_medida
+                'stock_actual' => $insumo['stock'] ?? 0, // La vista espera stock_actual
+                'stock_minimo' => 10, // Valor por defecto, agregar columna a BD si es necesario
+                'precio_unitario' => $insumo['precio_unitario'] ?? 0,
+                'categoria' => $insumo['categoria'] ?? '',
+                'valor_total' => $insumo['valor_total'] ?? 0,
+                'estado' => 'Activo' // Por defecto
+            ];
+        }, $insumos);
+
         $data = [
-            'insumos' => $this->insumoModel->findAll(),
+            'insumos' => $insumosMapeados,
             'titulo' => 'Gestión de Insumos'
         ];
 
@@ -100,8 +120,28 @@ class InsumoController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Insumo no encontrado');
         }
 
+        // Mapear nombres de columnas
+        $insumoMapeado = [
+            'id_insumo' => $insumo['id_insumo'],
+            'codigo_insumo' => $insumo['id_insumo'],
+            'nombre_insumo' => $insumo['nombre_insumo'],
+            'unidad_medida' => $insumo['unidad'] ?? '',
+            'unidad' => $insumo['unidad'] ?? '', // Para compatibilidad
+            'stock_actual' => $insumo['stock'] ?? 0,
+            'stock' => $insumo['stock'] ?? 0, // Para compatibilidad
+            'stock_minimo' => 10, // Valor por defecto, agregar columna a BD si es necesario
+            'precio_unitario' => $insumo['precio_unitario'] ?? 0,
+            'categoria' => $insumo['categoria'] ?? '',
+            'is_active' => 1, // Por defecto activo
+            'created_at' => $insumo['created_at'] ?? date('Y-m-d H:i:s'), // Fecha de creación
+            'updated_at' => $insumo['updated_at'] ?? date('Y-m-d H:i:s'), // Fecha de actualización
+            'descripcion' => $insumo['descripcion'] ?? '',
+            'observaciones' => $insumo['observaciones'] ?? '',
+            'proveedor' => $insumo['proveedor'] ?? ''
+        ];
+
         $data = [
-            'insumo' => $insumo,
+            'insumo' => $insumoMapeado,
             'titulo' => 'Editar Insumo'
         ];
 
@@ -197,10 +237,30 @@ class InsumoController extends BaseController
         // Obtener consumo total por rango de fechas (últimos 30 días)
         $fechaInicio = date('Y-m-d', strtotime('-30 days'));
         $fechaFin = date('Y-m-d');
-        $consumoTotal = $this->laborInsumoModel->getConsumoTotalPorRangoFechas($id, $fechaInicio, $fechaFin);
+        $consumo = $this->laborInsumoModel->getConsumoInsumoPorFechas($id, $fechaInicio, $fechaFin);
+        $consumoTotal = $consumo['total_consumo'] ?? 0;
+
+        // Mapear nombres de columnas del insumo
+        $insumoMapeado = [
+            'id_insumo' => $insumo['id_insumo'],
+            'codigo_insumo' => $insumo['id_insumo'],
+            'nombre_insumo' => $insumo['nombre_insumo'],
+            'unidad_medida' => $insumo['unidad'] ?? '',
+            'stock_actual' => $insumo['stock'] ?? 0,
+            'stock_minimo' => 10, // Valor por defecto
+            'precio_unitario' => $insumo['precio_unitario'] ?? 0,
+            'categoria' => $insumo['categoria'] ?? '',
+            'valor_total' => $insumo['valor_total'] ?? 0,
+            'is_active' => 1, // Por defecto activo
+            'created_at' => $insumo['created_at'] ?? date('Y-m-d H:i:s'), // Fecha de creación
+            'updated_at' => $insumo['updated_at'] ?? date('Y-m-d H:i:s'), // Fecha de actualización
+            'descripcion' => $insumo['descripcion'] ?? '',
+            'observaciones' => $insumo['observaciones'] ?? '',
+            'proveedor' => $insumo['proveedor'] ?? ''
+        ];
 
         $data = [
-            'insumo' => $insumo,
+            'insumo' => $insumoMapeado,
             'labores' => $labores,
             'consumo_total' => $consumoTotal,
             'fecha_inicio' => $fechaInicio,
@@ -373,9 +433,25 @@ class InsumoController extends BaseController
             $insumos = $this->insumoModel->getInsumosConFiltros($filtros);
             $total = $this->insumoModel->contarInsumosConFiltros($filtros);
 
+            // Mapear campos de BD a nombres esperados por la vista
+            $insumosMapeados = array_map(function($insumo) {
+                return [
+                    'id_insumo' => $insumo['id_insumo'] ?? null,
+                    'codigo_insumo' => $insumo['id_insumo'] ?? null,
+                    'nombre_insumo' => $insumo['nombre_insumo'] ?? '',
+                    'stock_actual' => $insumo['stock'] ?? 0,
+                    'unidad_medida' => $insumo['unidad'] ?? '',
+                    'precio_unitario' => $insumo['precio_unitario'] ?? 0,
+                    'categoria' => $insumo['categoria'] ?? '',
+                    'stock_minimo' => $insumo['stock_minimo'] ?? 10,
+                    'is_active' => $insumo['is_active'] ?? 1,
+                    'valor_total' => ($insumo['stock'] ?? 0) * ($insumo['precio_unitario'] ?? 0)
+                ];
+            }, $insumos);
+
             return $this->response->setJSON([
                 'success' => true,
-                'insumos' => $insumos,
+                'insumos' => $insumosMapeados,
                 'total' => $total,
                 'pagina_actual' => $filtros['pagina']
             ]);

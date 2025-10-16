@@ -311,5 +311,22 @@
     window.BASE_URL = '<?= base_url('/') ?>'.replace(/\/+$/,'');
   </script>
   <script src="<?= base_url('assets/js/dashboard.js') ?>"></script>
+  <script>
+    // Fallback: asegurar que las tarjetas del dashboard naveguen a su href
+    // Usamos fase de captura y stopImmediatePropagation para priorizar esta navegación
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.module-card').forEach(function (card) {
+        card.addEventListener('click', function (e) {
+          var href = card.getAttribute('href');
+          if (href && href !== '#') {
+            // Interrumpir cualquier manejador posterior y navegar inmediatamente
+            try { e.stopImmediatePropagation(); } catch (err) { /* fallbacks si no disponible */ }
+            e.preventDefault();
+            window.location.href = href;
+          }
+        }, true); // useCapture = true
+      });
+    });
+  </script>
 </body>
 </html>

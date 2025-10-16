@@ -16,6 +16,7 @@
     
     <!-- CSRF Token Meta -->
     <meta name="csrf-token" content="<?= csrf_hash() ?>">
+    <meta name="csrf-token-name" content="<?= csrf_token() ?>">
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -150,11 +151,39 @@
     <!-- CSRF Token Setup -->
     <script>
         // Configurar token CSRF para todas las peticiones AJAX
+        // Helper para obtener nombre y valor del token CSRF generados por CI
+        function getCsrf() {
+            return {
+                name: $('meta[name="csrf-token-name"]').attr('content') || 'csrf_token',
+                value: $('meta[name="csrf-token"]').attr('content') || ''
+            };
+        }
+
+        // Configurar token CSRF para todas las peticiones AJAX (header estándar)
         $.ajaxSetup({
             headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                'X-CSRF-TOKEN': getCsrf().value
             }
         });
+
+        // Antes de cualquier envío de formulario normal, inyectar el campo CSRF con el nombre dinámico
+        document.addEventListener('submit', function (e) {
+            try {
+                var form = e.target;
+                if (!form || form.tagName !== 'FORM') return;
+                var csrf = getCsrf();
+                if (!csrf.name || !csrf.value) return;
+                if (!form.querySelector('input[name="' + csrf.name + '"]')) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = csrf.name;
+                    input.value = csrf.value;
+                    form.appendChild(input);
+                }
+            } catch (err) {
+                console.error('Error al inyectar CSRF en formulario:', err);
+            }
+        }, true);
         
         // Función para mostrar alertas
         function showAlert(message, type = 'success') {

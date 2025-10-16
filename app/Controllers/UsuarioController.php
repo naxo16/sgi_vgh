@@ -22,7 +22,8 @@ use App\Models\RolModel;
          */
         private function verificarAutenticacion()
         {
-            if (!session()->get('usuario_logueado')) {
+            // Verificar tanto 'logged_in' como 'usuario_logueado' para compatibilidad
+            if (!session()->get('logged_in') && !session()->get('usuario_logueado')) {
                 return redirect()->to('/');
             }
             return null;

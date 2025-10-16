@@ -39,9 +39,11 @@ $routes->group('labores', function($routes) {
     $routes->get('editar/(:num)', 'LaborController::editar/$1');
     $routes->post('actualizar/(:num)', 'LaborController::actualizar/$1', ['filter' => 'csrf']);
     $routes->delete('eliminar/(:num)', 'LaborController::eliminar/$1', ['filter' => 'csrf']);
+    $routes->post('eliminar/(:num)', 'LaborController::eliminar/$1', ['filter' => 'csrf']); // Soporte POST para AJAX
     $routes->get('ver/(:num)', 'LaborController::ver/$1');
     $routes->get('filtrar-fecha', 'LaborController::filtrarPorFecha');
     $routes->get('reporte', 'LaborController::reporte');
+    $routes->get('exportar', 'LaborController::exportar');
 });
 
 // Alias para Cuaderno de Campo
@@ -67,6 +69,7 @@ $routes->group('sectores', function($routes) {
 // Rutas para Insumos
 $routes->group('insumos', function($routes) {
     $routes->get('/', 'InsumoController::index');
+    $routes->get('listar', 'InsumoController::listar');
     $routes->get('crear', 'InsumoController::crear');
     $routes->post('guardar', 'InsumoController::guardar', ['filter' => 'csrf']);
     $routes->get('editar/(:num)', 'InsumoController::editar/$1');
