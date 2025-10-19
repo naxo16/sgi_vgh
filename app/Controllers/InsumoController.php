@@ -14,18 +14,25 @@ class InsumoController extends BaseController
     {
         $this->insumoModel = new InsumoModel();
         $this->laborInsumoModel = new LaborInsumoModel();
-        helper(['form', 'url']);
+        helper(['form', 'url', 'auth']);
     }
 
     /**
-     * Verificar autenticación
+     * Verificar autenticación y permisos
      */
     private function verificarAutenticacion()
     {
-        // Verificar tanto 'logged_in' como 'usuario_logueado' para compatibilidad
+        // Verificar login
         if (!session()->get('logged_in') && !session()->get('usuario_logueado')) {
             return redirect()->to('/');
         }
+        
+        // Verificar permisos de acceso a insumos
+        if (!puede_acceder('insumos')) {
+            session()->setFlashdata('error', 'No tiene permisos para acceder a esta sección');
+            return redirect()->to('/menu');
+        }
+        
         return null;
     }
 
@@ -58,7 +65,11 @@ class InsumoController extends BaseController
 
         $data = [
             'insumos' => $insumosMapeados,
-            'titulo' => 'Gestión de Insumos'
+            'titulo' => 'Gestión de Insumos',
+            'seccion_activa' => 'insumos',
+            'puede_crear' => puede_crear('insumos'),
+            'puede_editar' => puede_editar('insumos'),
+            'puede_eliminar' => puede_eliminar('insumos')
         ];
 
         return view('insumos/index', $data);
@@ -87,6 +98,12 @@ class InsumoController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
+        // Verificar permisos de creación
+        if (!puede_crear('insumos')) {
+            session()->setFlashdata('error', 'No tiene permisos para crear insumos');
+            return redirect()->to('/insumos');
+        }
+
         $datos = [
             'nombre_insumo' => $this->request->getPost('nombre_insumo'),
             'unidad' => $this->request->getPost('unidad'),
@@ -96,6 +113,18 @@ class InsumoController extends BaseController
         ];
 
         if ($this->insumoModel->insert($datos)) {
+            $idInsumo = $this->insumoModel->getInsertID();
+            
+            // Registrar en auditoría
+            registrar_auditoria(
+                'crear',
+                'insumos',
+                $idInsumo,
+                'Creó el insumo: ' . $datos['nombre_insumo'],
+                null,
+                $datos
+            );
+            
             return redirect()->to('/insumos')->with('success', 'Insumo creado exitosamente');
         } else {
             return redirect()->back()->withInput()->with('errors', $this->insumoModel->errors());
@@ -151,6 +180,12 @@ class InsumoController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
+        // Verificar permisos de edición
+        if (!puede_editar('insumos')) {
+            session()->setFlashdata('error', 'No tiene permisos para editar insumos');
+            return redirect()->to('/insumos');
+        }
+
         $insumo = $this->insumoModel->find($id);
         if (!$insumo) {
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Insumo no encontrado');
@@ -165,6 +200,16 @@ class InsumoController extends BaseController
         ];
 
         if ($this->insumoModel->update($id, $datos)) {
+            // Registrar en auditoría
+            registrar_auditoria(
+                'editar',
+                'insumos',
+                $id,
+                'Actualizó el insumo: ' . $datos['nombre_insumo'],
+                $insumo,
+                $datos
+            );
+            
             return redirect()->to('/insumos')->with('success', 'Insumo actualizado exitosamente');
         } else {
             return redirect()->back()->withInput()->with('errors', $this->insumoModel->errors());
@@ -178,6 +223,14 @@ class InsumoController extends BaseController
     {
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
+
+        // Verificar permisos de eliminación
+        if (!puede_eliminar('insumos')) {
+            return $this->response->setJSON([
+                'success' => false, 
+                'message' => 'No tiene permisos para eliminar insumos'
+            ]);
+        }
 
         // Solo permitir DELETE
         if ($this->request->getMethod() !== 'delete') {
@@ -202,6 +255,16 @@ class InsumoController extends BaseController
         }
 
         if ($this->insumoModel->delete($id)) {
+            // Registrar en auditoría
+            registrar_auditoria(
+                'eliminar',
+                'insumos',
+                $id,
+                'Eliminó el insumo: ' . ($insumo['nombre_insumo'] ?? 'ID: ' . $id),
+                $insumo,
+                null
+            );
+            
             return $this->response->setJSON(['success' => true, 'message' => 'Insumo eliminado exitosamente']);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar insumo']);

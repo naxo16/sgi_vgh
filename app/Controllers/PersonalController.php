@@ -31,6 +31,13 @@ class PersonalController extends BaseController
         if (!session()->get('logged_in')) {
             return redirect()->to('/login');
         }
+        
+        // Verificar permisos de acceso
+        if (!puede_acceder('personal')) {
+            session()->setFlashdata('error', 'No tiene permisos para acceder a esta sección');
+            return redirect()->to('/menu');
+        }
+        
         return null;
     }
 
@@ -42,17 +49,30 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
+        // Headers anti-caché
+        $this->response->setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        $this->response->setHeader('Pragma', 'no-cache');
+        $this->response->setHeader('Expires', '0');
+
         try {
             $data = [
                 'personal' => $this->personalModel->getPersonalConRol(),
-                'titulo' => 'Gestión de Personal'
+                'titulo' => 'Gestión de Personal',
+                'seccion_activa' => 'personal',
+                'puede_editar' => puede_editar('personal'),
+                'puede_eliminar' => puede_eliminar('personal'),
+                'puede_crear' => puede_crear('personal')
             ];
         } catch (\Exception $e) {
             // Si hay error con la BD, mostrar vista con array vacío
             $data = [
                 'personal' => [],
                 'titulo' => 'Gestión de Personal',
-                'error' => 'Error al cargar datos: ' . $e->getMessage()
+                'seccion_activa' => 'personal',
+                'error' => 'Error al cargar datos: ' . $e->getMessage(),
+                'puede_editar' => puede_editar('personal'),
+                'puede_eliminar' => puede_eliminar('personal'),
+                'puede_crear' => puede_crear('personal')
             ];
         }
 
@@ -112,6 +132,12 @@ class PersonalController extends BaseController
     {
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
+        
+        // Verificar permisos de creación
+        if (!puede_crear('personal')) {
+            session()->setFlashdata('error', 'No tiene permisos para crear personal');
+            return redirect()->to('/personal');
+        }
 
         $datos = [
             'nombre_completo' => $this->request->getPost('nombre_completo'),
@@ -124,7 +150,18 @@ class PersonalController extends BaseController
         ];
 
         try {
-            if ($this->personalModel->insert($datos)) {
+            $idInsertado = $this->personalModel->insert($datos);
+            if ($idInsertado) {
+                // Registrar en auditoría
+                registrar_auditoria(
+                    'crear',
+                    'personal',
+                    $idInsertado,
+                    'Registró nuevo personal: ' . $datos['nombre_completo'],
+                    null,
+                    $datos
+                );
+                
                 return redirect()->to('/personal')->with('success', 'Personal registrado exitosamente');
             } else {
                 return redirect()->back()->withInput()->with('errors', $this->personalModel->errors());
@@ -172,6 +209,12 @@ class PersonalController extends BaseController
     {
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
+        
+        // Verificar permisos de edición
+        if (!puede_editar('personal')) {
+            session()->setFlashdata('error', 'No tiene permisos para editar personal');
+            return redirect()->to('/personal');
+        }
 
         try {
             $personal = $this->personalModel->find($id);
@@ -190,6 +233,16 @@ class PersonalController extends BaseController
             ];
 
             if ($this->personalModel->update($id, $datos)) {
+                // Registrar en auditoría
+                registrar_auditoria(
+                    'editar',
+                    'personal',
+                    $id,
+                    'Actualizó datos del personal: ' . $datos['nombre_completo'],
+                    $personal,  // Datos anteriores
+                    $datos      // Datos nuevos
+                );
+                
                 return redirect()->to('/personal')->with('success', 'Personal actualizado exitosamente');
             } else {
                 return redirect()->back()->withInput()->with('errors', $this->personalModel->errors());
@@ -206,6 +259,12 @@ class PersonalController extends BaseController
     {
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
+        
+        // Verificar permisos de eliminación
+        if (!puede_eliminar('personal')) {
+            session()->setFlashdata('error', 'No tiene permisos para eliminar personal');
+            return redirect()->to('/personal');
+        }
 
         // La ruta ya valida que sea DELETE o POST, no necesitamos validar aquí
         try {
@@ -215,6 +274,16 @@ class PersonalController extends BaseController
             }
 
             if ($this->personalModel->delete($id)) {
+                // Registrar en auditoría
+                registrar_auditoria(
+                    'eliminar',
+                    'personal',
+                    $id,
+                    'Eliminó al personal: ' . ($personal['nombre_completo'] ?? 'ID: ' . $id),
+                    $personal,  // Datos del registro eliminado
+                    null
+                );
+                
                 return redirect()->to('/personal')->with('success', 'Personal eliminado exitosamente');
             } else {
                 return redirect()->back()->with('error', 'Error al eliminar personal');

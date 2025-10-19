@@ -1,64 +1,90 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $titulo ?? 'Reporte de Personal' ?> - SGI VGH</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="<?= base_url('/dashboard') ?>"><i class="fas fa-leaf"></i> SGI VGH</a>
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="<?= base_url('/reportes') ?>"><i class="fas fa-arrow-left"></i> Volver</a>
-                </li>
-            </ul>
+<?= $this->extend('layouts/main') ?>
+
+<?= $this->section('styles') ?>
+<style>
+    /* Forzar estilos de botones */
+    .btn {
+        border-radius: 10px !important;
+        padding: 0.65rem 1.5rem !important;
+        font-weight: 600 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.5rem !important;
+        transition: all 0.3s ease !important;
+    }
+    .btn-outline-secondary {
+        border: 2px solid #6c757d !important;
+        color: #495057 !important;
+        background: white !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+    }
+    .btn-outline-secondary:hover {
+        background: linear-gradient(135deg, #6c757d, #5a6268) !important;
+        color: white !important;
+        transform: translateY(-2px) !important;
+    }
+</style>
+<?= $this->endSection() ?>
+
+<?= $this->section('content') ?>
+
+<!-- Estadísticas -->
+<div class="stats-grid fade-in">
+    <div class="stat-card">
+        <div class="kpi-icon" style="background: linear-gradient(135deg, var(--info-blue), #2980B9); width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: white;">
+            <i class="fas fa-users" style="font-size: 1.5rem;"></i>
         </div>
-    </nav>
+        <h4><?= number_format($totalPersonal) ?></h4>
+        <p>Total Personal</p>
+    </div>
+</div>
 
-    <div class="container mt-4">
-        <h1 class="mb-4"><i class="fas fa-users text-primary"></i> <?= $titulo ?></h1>
-
-        <div class="card mb-4 bg-info text-white">
-            <div class="card-body">
-                <h5>Total Personal</h5>
-                <h2><?= number_format($totalPersonal) ?></h2>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-striped">
-                        <thead>
+<!-- Tabla de Personal -->
+<div class="content-card fade-in">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>
+            Detalle de Personal
+        </h5>
+        <a href="<?= base_url('/reportes') ?>" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Volver
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Rol</th>
+                        <th>Total Labores</th>
+                        <th>Total Horas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($personal)): ?>
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                                No hay personal registrado
+                            </td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($personal as $p): ?>
                             <tr>
-                                <th>ID</th>
-                                <th>Nombre</th>
-                                <th>Rol</th>
-                                <th>Total Labores</th>
-                                <th>Total Horas</th>
+                                <td><strong><?= $p['id_personal'] ?></strong></td>
+                                <td><?= esc($p['nombre_completo']) ?></td>
+                                <td><span class="badge bg-primary"><?= esc($p['nombre_rol'] ?? 'Sin Rol') ?></span></td>
+                                <td><strong><?= number_format($p['total_labores'] ?? 0) ?></strong></td>
+                                <td><strong><?= number_format($p['total_horas'] ?? 0, 2) ?></strong> hrs</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($personal as $p): ?>
-                                <tr>
-                                    <td><?= $p['id_personal'] ?></td>
-                                    <td><?= esc($p['nombre_completo']) ?></td>
-                                    <td><span class="badge bg-primary"><?= esc($p['nombre_rol'] ?? 'Sin Rol') ?></span></td>
-                                    <td><?= number_format($p['total_labores']) ?></td>
-                                    <td><?= number_format($p['total_horas'], 2) ?> hrs</td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
         </div>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<?= $this->endSection() ?>

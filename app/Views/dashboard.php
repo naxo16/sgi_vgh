@@ -1,14 +1,18 @@
+<?php helper('auth'); ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Dashboard - Viña Gran Hidalgo</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="<?= base_url('assets/css/dashboard.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('assets/css/dashboard.css?v=' . time()) ?>">
 </head>
 <body>
   <!-- Sidebar -->
@@ -26,49 +30,69 @@
       </div>
     </div>
     
-    <nav class="sidebar-nav">
+    <nav class="sidebar-nav" data-rol="<?= session()->get('nombre_rol') ?? 'guest' ?>">
+      <?php if (puede_acceder('dashboard')): ?>
       <div class="nav-item">
         <a href="<?= base_url('menu') ?>" class="nav-link active">
           <i class="fas fa-tachometer-alt nav-icon"></i>
           <span class="nav-text">Dashboard</span>
         </a>
       </div>
+      <?php endif; ?>
+      
+      <?php if (puede_acceder('personal')): ?>
       <div class="nav-item">
         <a href="<?= base_url('personal') ?>" class="nav-link">
           <i class="fas fa-users nav-icon"></i>
           <span class="nav-text">Trabajadores</span>
         </a>
       </div>
+      <?php endif; ?>
+      
+      <?php if (puede_acceder('labores')): ?>
       <div class="nav-item">
         <a href="<?= base_url('labores') ?>" class="nav-link">
           <i class="fas fa-seedling nav-icon"></i>
           <span class="nav-text">Cuaderno de Campo</span>
         </a>
       </div>
+      <?php endif; ?>
+      
+      <?php if (puede_acceder('usuarios')): ?>
       <div class="nav-item">
         <a href="<?= base_url('usuarios') ?>" class="nav-link">
           <i class="fas fa-user-shield nav-icon"></i>
           <span class="nav-text">Roles y Usuarios</span>
         </a>
       </div>
+      <?php endif; ?>
+      
+      <?php if (puede_acceder('sectores')): ?>
       <div class="nav-item">
         <a href="<?= base_url('sectores') ?>" class="nav-link">
           <i class="fas fa-map-marked-alt nav-icon"></i>
           <span class="nav-text">Sectores</span>
         </a>
       </div>
+      <?php endif; ?>
+      
+      <?php if (puede_acceder('insumos')): ?>
       <div class="nav-item">
         <a href="<?= base_url('insumos') ?>" class="nav-link">
           <i class="fas fa-boxes nav-icon"></i>
           <span class="nav-text">Insumos</span>
         </a>
       </div>
+      <?php endif; ?>
+      
+      <?php if (puede_acceder('reportes')): ?>
       <div class="nav-item">
         <a href="<?= base_url('reportes') ?>" class="nav-link">
           <i class="fas fa-chart-bar nav-icon"></i>
           <span class="nav-text">Reportes</span>
         </a>
       </div>
+      <?php endif; ?>
     </nav>
   </div>
 
@@ -81,7 +105,10 @@
         <div class="user-avatar">
           <i class="fas fa-user"></i>
         </div>
-        <span><?= session()->get('nombre_usuario') ?? 'Usuario' ?></span>
+        <div class="user-details">
+          <span class="user-name"><?= session()->get('nombre_usuario') ?? 'Usuario' ?></span>
+          <small class="user-role"><?= session()->get('nombre_rol') ?? 'Usuario' ?></small>
+        </div>
         <a href="<?= base_url('logout') ?>" class="logout-btn">
           <i class="fas fa-sign-out-alt me-1"></i>
           Salir
@@ -225,6 +252,7 @@
 
       <!-- Module Cards -->
       <div class="modules-grid fade-in">
+        <?php if (puede_acceder('personal')): ?>
         <a href="<?= base_url('personal') ?>" class="module-card workers">
           <div class="module-header">
             <div class="module-icon">
@@ -242,7 +270,9 @@
             <li>Control de asistencia</li>
           </ul>
         </a>
+        <?php endif; ?>
 
+        <?php if (puede_acceder('labores')): ?>
         <a href="<?= base_url('labores') ?>" class="module-card labors">
           <div class="module-header">
             <div class="module-icon">
@@ -260,7 +290,9 @@
             <li>Comentarios detallados</li>
           </ul>
         </a>
+        <?php endif; ?>
 
+        <?php if (puede_acceder('usuarios')): ?>
         <a href="<?= base_url('usuarios') ?>" class="module-card users">
           <div class="module-header">
             <div class="module-icon">
@@ -278,7 +310,9 @@
             <li>Control de acceso</li>
           </ul>
         </a>
+        <?php endif; ?>
 
+        <?php if (puede_acceder('insumos')): ?>
         <a href="<?= base_url('insumos') ?>" class="module-card supplies">
           <div class="module-header">
             <div class="module-icon">
@@ -296,7 +330,9 @@
             <li>Seguimiento de consumos</li>
           </ul>
         </a>
+        <?php endif; ?>
 
+        <?php if (puede_acceder('reportes')): ?>
         <a href="<?= base_url('reportes') ?>" class="module-card reports">
           <div class="module-header">
             <div class="module-icon">
@@ -314,6 +350,7 @@
             <li>Análisis de productividad</li>
           </ul>
         </a>
+        <?php endif; ?>
       </div>
     </div>
   </div>

@@ -7,10 +7,12 @@
             <i class="fas fa-tasks me-2"></i>
             Cuaderno de Campo - Registro de Labores
         </h5>
+        <?php if ($puede_crear ?? false): ?>
         <a href="<?= base_url('/labores/crear') ?>" class="btn btn-primary">
             <i class="fas fa-plus me-1"></i>
             Registrar Nueva Labor
         </a>
+        <?php endif; ?>
     </div>
     <div class="card-body">
         <!-- Filtros de búsqueda -->
@@ -131,6 +133,11 @@
 let paginaActual = 1;
 let filtrosActivos = {};
 
+// Permisos del usuario actual
+const puedeEditar = <?= json_encode($puede_editar ?? false) ?>;
+const puedeEliminar = <?= json_encode($puede_eliminar ?? false) ?>;
+const puedeCrear = <?= json_encode($puede_crear ?? false) ?>;
+
 $(document).ready(function() {
     // NO establecer fechas por defecto - mostrar todas las labores al inicio
     // Los filtros de fecha quedan vacíos y el usuario puede aplicarlos si lo desea
@@ -233,6 +240,27 @@ function mostrarLabores(labores) {
             '<span class="badge bg-success">Activa</span>' : 
             '<span class="badge bg-secondary">Inactiva</span>';
 
+        // Generar botones según permisos
+        let botones = `
+            <a href="<?= base_url('/labores/ver/') ?>${labor.id_labor}" class="btn btn-outline-info" title="Ver detalles">
+                <i class="fas fa-eye"></i>
+            </a>`;
+        
+        if (puedeEditar) {
+            botones += `
+            <a href="<?= base_url('/labores/editar/') ?>${labor.id_labor}" class="btn btn-outline-warning" title="Editar">
+                <i class="fas fa-edit"></i>
+            </a>`;
+        }
+        
+        if (puedeEliminar) {
+            botones += `
+            <button type="button" class="btn btn-outline-danger" title="Eliminar" 
+                    onclick="confirmarEliminacion(${labor.id_labor})">
+                <i class="fas fa-trash"></i>
+            </button>`;
+        }
+
         const fila = `
             <tr>
                 <td>${fecha}</td>
@@ -248,16 +276,7 @@ function mostrarLabores(labores) {
                 <td>${estado}</td>
                 <td>
                     <div class="btn-group btn-group-sm">
-                        <a href="<?= base_url('/labores/ver/') ?>${labor.id_labor}" class="btn btn-outline-info" title="Ver detalles">
-                            <i class="fas fa-eye"></i>
-                        </a>
-                        <a href="<?= base_url('/labores/editar/') ?>${labor.id_labor}" class="btn btn-outline-warning" title="Editar">
-                            <i class="fas fa-edit"></i>
-                        </a>
-                        <button type="button" class="btn btn-outline-danger" title="Eliminar" 
-                                onclick="confirmarEliminacion(${labor.id_labor})">
-                            <i class="fas fa-trash"></i>
-                        </button>
+                        ${botones}
                     </div>
                 </td>
             </tr>

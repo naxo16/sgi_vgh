@@ -11,6 +11,11 @@ $routes->get('menu', 'Dashboard::index');
 $routes->post('authenticate', 'Home::authenticate');
 $routes->get('logout', 'Home::logout');
 
+// Rutas de debugging
+$routes->get('verificar-sesion', 'VerificarSesion::index');
+$routes->get('test-permisos', 'TestPermisos::index');
+$routes->get('debug-menu', 'DebugMenu::index');
+
 // Ruta para Dashboard
 $routes->get('dashboard', 'Dashboard::index');
 
@@ -122,4 +127,10 @@ $routes->group('reportes', function($routes) {
     $routes->get('insumos', 'ReporteController::insumos');
     $routes->get('personal', 'ReporteController::personal');
     $routes->get('productividad', 'ReporteController::productividad');
+});
+
+// Rutas para Setup (inicialización)
+$routes->group('setup', function($routes) {
+    $routes->get('inicializarAuditoria', 'Setup::inicializarAuditoria');
+    $routes->get('verificarAuditoria', 'Setup::verificarAuditoria');
 });

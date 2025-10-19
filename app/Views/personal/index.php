@@ -9,10 +9,12 @@
                     <i class="fas fa-users me-2"></i>
                     Lista de Personal
                 </h5>
+                <?php if ($puede_crear ?? false): ?>
                 <a href="<?= base_url('/personal/crear') ?>" class="btn btn-primary">
                     <i class="fas fa-plus me-1"></i>
                     Agregar Personal
                 </a>
+                <?php endif; ?>
             </div>
             <div class="card-body">
                 <!-- Filtros de búsqueda -->
@@ -78,15 +80,19 @@
                                                class="btn btn-outline-info" title="Ver detalles">
                                                 <i class="fas fa-eye"></i>
                                             </a>
+                                            <?php if ($puede_editar ?? false): ?>
                                             <a href="<?= base_url('/personal/editar/' . $persona['id_personal']) ?>" 
                                                class="btn btn-outline-warning" title="Editar">
                                                 <i class="fas fa-edit"></i>
                                             </a>
+                                            <?php endif; ?>
+                                            <?php if ($puede_eliminar ?? false): ?>
                                             <button type="button" class="btn btn-outline-danger" 
                                                     onclick="confirmDelete('<?= base_url('/personal/eliminar/' . $persona['id_personal']) ?>', '¿Está seguro de eliminar a <?= sanitize_output($persona['nombre_completo']) ?>?')" 
                                                     title="Eliminar">
                                                 <i class="fas fa-trash"></i>
                                             </button>
+                                            <?php endif; ?>
                                         </div>
                                     </td>
                                 </tr>

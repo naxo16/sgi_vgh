@@ -21,14 +21,39 @@ class Dashboard extends Controller
             return redirect()->to(base_url('login'));
         }
 
+        // Headers anti-caché
+        $this->response->setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        $this->response->setHeader('Pragma', 'no-cache');
+        $this->response->setHeader('Expires', '0');
+
         $data = [
             'estadisticas' => $this->obtenerEstadisticas(),
             'laboresPorSector' => $this->obtenerLaboresPorSector(),
             'distribucionPersonal' => $this->obtenerDistribucionPersonal(),
-            'actividadReciente' => $this->obtenerActividadReciente()
+            'actividadReciente' => $this->obtenerActividadReciente(),
+            'actividadAuditoria' => $this->obtenerActividadAuditoria()
         ];
 
         return view('dashboard', $data);
+    }
+    
+    /**
+     * Obtener actividad de auditoría reciente
+     */
+    private function obtenerActividadAuditoria()
+    {
+        try {
+            // Verificar si la tabla existe
+            if (!$this->db->tableExists('auditoria')) {
+                return [];
+            }
+            
+            $auditoriaModel = new \App\Models\AuditoriaModel();
+            return $auditoriaModel->obtenerActividadDashboard(10);
+        } catch (\Exception $e) {
+            log_message('error', 'Error en obtenerActividadAuditoria: ' . $e->getMessage());
+            return [];
+        }
     }
 
     /**

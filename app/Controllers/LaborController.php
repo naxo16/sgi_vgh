@@ -50,6 +50,19 @@ class LaborController extends BaseController
             // Petición normal: redirigir a login
             return redirect()->to('/');
         }
+        
+        // Verificar permisos de acceso
+        if (!puede_acceder('labores')) {
+            if ($isApiRequest) {
+                return $this->response->setStatusCode(403)
+                    ->setJSON([
+                        'success' => false,
+                        'message' => 'No tiene permisos para acceder a esta sección'
+                    ]);
+            }
+            session()->setFlashdata('error', 'No tiene permisos para acceder a esta sección');
+            return redirect()->to('/menu');
+        }
 
         return null;
     }
@@ -62,9 +75,18 @@ class LaborController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
+        // Headers anti-caché
+        $this->response->setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        $this->response->setHeader('Pragma', 'no-cache');
+        $this->response->setHeader('Expires', '0');
+
         $data = [
             'labores' => $this->laborModel->getLaboresCompletas(),
-            'titulo' => 'Gestión de Labores'
+            'titulo' => 'Cuaderno de Campo',
+            'seccion_activa' => 'labores',
+            'puede_editar' => puede_editar('labores'),
+            'puede_eliminar' => puede_eliminar('labores'),
+            'puede_crear' => puede_crear('labores')
         ];
 
         return view('labores/index', $data);
@@ -436,6 +458,14 @@ class LaborController extends BaseController
     {
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
+
+        // Verificar permisos de eliminación
+        if (!puede_eliminar('labores')) {
+            return $this->response->setJSON([
+                'success' => false, 
+                'message' => 'No tiene permisos para eliminar labores'
+            ]);
+        }
 
         // Permitir DELETE o POST (para compatibilidad con AJAX)
         $method = strtolower($this->request->getMethod());
