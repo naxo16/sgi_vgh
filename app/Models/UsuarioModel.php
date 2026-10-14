@@ -163,15 +163,16 @@ class UsuarioModel extends Model
      */
     public function autenticar(string $username, string $password)
     {
-        // Buscar usuario activo
-        $usuario = $this->select('usuarios.*, roles.nombre_rol, personal.nombre_completo')
-                       ->join('roles', 'roles.id_rol = usuarios.rol_id')
-                       ->join('personal', 'personal.id_personal = usuarios.personal_id', 'left')
-                       ->where('username', $username)
-                       ->where('is_active', true)
-                       ->first();
+        // Buscar usuario activo sin aplicar afterFind (para conservar el hash de contraseña)
+        $builder = $this->db->table($this->table);
+        $builder->select('usuarios.*, roles.nombre_rol, personal.nombre_completo');
+        $builder->join('roles', 'roles.id_rol = usuarios.rol_id');
+        $builder->join('personal', 'personal.id_personal = usuarios.personal_id', 'left');
+        $builder->where('username', $username);
+        $builder->where('is_active', true);
+        $usuario = $builder->get()->getRowArray();
 
-        if ($usuario && password_verify($password, $usuario['password'])) {
+        if ($usuario && isset($usuario['password']) && password_verify($password, $usuario['password'])) {
             // Remover contraseña del resultado
             unset($usuario['password']);
             return $usuario;
@@ -220,7 +221,10 @@ class UsuarioModel extends Model
      */
     public function cambiarPassword(int $usuarioId, string $nuevaPassword)
     {
+        // Evitar doble hash por beforeUpdate; actualizar directamente con builder
         $passwordHash = password_hash($nuevaPassword, PASSWORD_DEFAULT);
-        return $this->update($usuarioId, ['password' => $passwordHash]);
+        return $this->db->table($this->table)
+            ->where('id_usuario', $usuarioId)
+            ->update(['password' => $passwordHash]);
     }
 }

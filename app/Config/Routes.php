@@ -11,6 +11,17 @@ $routes->get('/menu', 'Home::menu');
 $routes->post('/authenticate', 'Home::authenticate');
 $routes->get('/logout', 'Home::logout');
 
+// Rutas de depuración (desactivar en producción)
+// Rutas de depuración (solo en desarrollo)
+if (env('APP_ENV', 'production') === 'development') {
+    $routes->group('debug', function($routes) {
+        $routes->get('usuarios', 'DebugController::usuarios');
+        $routes->match(['get','post'], 'reset-password', 'DebugController::resetPassword');
+        $routes->match(['get','post'], 'usuario-con-hash', 'DebugController::usuarioConHash');
+        $routes->match(['get','post'], 'verificar-password', 'DebugController::verificarPassword');
+    });
+}
+
 // Rutas para Personal
 $routes->group('personal', function($routes) {
     $routes->get('/', 'PersonalController::index');
