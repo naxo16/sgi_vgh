@@ -24,7 +24,7 @@ Para solucionar la falta de control y evitar futuras pérdidas de información, 
   * 🔗 **Consumo de Insumos por Labor:** Descuento y trazabilidad de insumos utilizados en cada actividad en terreno.
   * 👥 **Personal y Roles (RBAC):** Gestión de trabajadores con control de acceso por perfiles (`Administrador`, `Supervisor`, `Operario`, `Encargado de Inventario`).
 * **Seguridad y Auditoría:** Autenticación con cifrado BCRYPT, mitigación de ataques por fuerza bruta, protección CSRF y filtros de sesión seguros.
-* **Arquitectura Moderna:** Backend MVC en CodeIgniter 4, con soporte para módulos desacoplados (Frontend SPA en Vue 3 + Vite) y endpoints de integración REST B2B.
+* **Arquitectura Clásica y Segura:** Backend MVC en CodeIgniter 4 con vistas renderizadas por servidor y endpoints de integración REST B2B.
 
 ---
 
@@ -61,8 +61,7 @@ Puedes ingresar al sistema con cualquiera de las siguientes cuentas de demostrac
 * **Lenguaje Backend:** PHP 8.1+
 * **Framework:** CodeIgniter 4.6+ (Patrón MVC)
 * **Base de Datos:** PostgreSQL 15+
-* **Frontend MVC:** HTML5, CSS3, JavaScript, Bootstrap
-* **Frontend SPA (Módulo Opcional):** Vue 3, Vite, Pinia, Vue Router
+* **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js (SSR / Monolito MVC)
 * **Servidor Web:** Apache 2.4 con módulo `mod_rewrite` habilitado
 
 ---
@@ -75,7 +74,6 @@ Puedes ingresar al sistema con cualquiera de las siguientes cuentas de demostrac
 │   ├── Controllers/     # Controladores (Home, Personal, Sectores, Insumos, Labores, ApiIntegration)
 │   ├── Models/          # Modelos de datos (UsuarioModel, PersonalModel, SectorModel, etc.)
 │   └── Views/           # Vistas y plantillas de interfaz
-├── frontend/            # Módulo desacoplado en Vue 3 + Vite + Pinia
 ├── public/              # DocumentRoot web (index.html, assets CSS/JS, .htaccess)
 ├── context.md           # Documentación profunda del contexto de negocio y arquitectura
 ├── database_schema.sql  # Esquema DDL de PostgreSQL

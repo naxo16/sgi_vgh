@@ -43,8 +43,8 @@ Antes de la implementación del sistema, la viña enfrentaba un escenario de vul
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                      CAPA DE CLIENTE                        │
-│   • Vistas Web Blade/PHP (MVC)                              │
-│   • Single Page Application (Vue 3 + Vite + Pinia)          │
+│   • Vistas Web PHP / HTML5 / Bootstrap 5 (SSR MVC)          │
+│   • Gráficos dinámicos con Chart.js                         │
 └──────────────────────────────┬──────────────────────────────┘
                                │ HTTP / JSON API
 ┌──────────────────────────────▼──────────────────────────────┐
