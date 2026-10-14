@@ -90,6 +90,8 @@ class Home extends BaseController
         ")->getResultArray();
 
         $data = [
+            'titulo'               => 'Dashboard Principal',
+            'subtitulo'            => 'Resumen de operaciones y estado agronómico en terreno',
             'totalTrabajadores'    => $totalTrabajadores,
             'totalLabores'         => $totalLabores,
             'totalSectores'        => $totalSectores,
