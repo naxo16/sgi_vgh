@@ -1,175 +1,162 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">
-                    <i class="fas fa-user-shield me-2"></i>
-                    Gestión de Usuarios
-                </h5>
-                <a href="<?= base_url('/usuarios/crear') ?>" class="btn btn-primary">
-                    <i class="fas fa-plus me-1"></i>
-                    Crear Usuario
-                </a>
-            </div>
-            <div class="card-body">
-                <!-- Filtros de búsqueda -->
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="fas fa-search"></i>
-                            </span>
-                            <input type="text" class="form-control" id="buscarUsuario" placeholder="Buscar por nombre de usuario o nombre completo...">
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <select class="form-select" id="filtroRol">
-                            <option value="">Todos los roles</option>
-                            <!-- Se llenarán dinámicamente -->
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <select class="form-select" id="filtroEstado">
-                            <option value="">Todos los estados</option>
-                            <option value="1">Activos</option>
-                            <option value="0">Inactivos</option>
-                        </select>
-                    </div>
-                </div>
+<div class="vgh-card fade-in">
+    <div class="vgh-card-header">
+        <h2 class="vgh-card-title">
+            <i class="fas fa-user-shield"></i>
+            Gestión de Roles y Usuarios
+        </h2>
+        <a href="<?= base_url('/usuarios/crear') ?>" class="vgh-btn vgh-btn-primary">
+            <i class="fas fa-plus"></i>
+            Crear Usuario
+        </a>
+    </div>
 
-                <!-- Tabla de usuarios -->
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Usuario</th>
-                                <th>Nombre Completo</th>
-                                <th>Rol</th>
-                                <th>Email</th>
-                                <th>Estado</th>
-                                <th>Fecha Creación</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (!empty($usuarios)): ?>
-                                <?php foreach ($usuarios as $usuario): ?>
-                                    <tr>
-                                        <td>
-                                            <strong><?= sanitize_output($usuario['username']) ?></strong>
-                                        </td>
-                                        <td><?= sanitize_output($usuario['nombre_completo']) ?></td>
-                                        <td>
-                                            <span class="badge bg-info">
-                                                <?= sanitize_output($usuario['nombre_rol']) ?>
-                                            </span>
-                                        </td>
-                                        <td><?= sanitize_output($usuario['email']) ?></td>
-                                        <td>
-                                            <?php if ($usuario['is_active']): ?>
-                                                <span class="badge bg-success">Activo</span>
-                                            <?php else: ?>
-                                                <span class="badge bg-danger">Inactivo</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td>
-                                            <?php 
-                                            // Use a default date if created_at doesn't exist
-                                            $fecha = isset($usuario['created_at']) ? $usuario['created_at'] : date('Y-m-d');
-                                            echo date('d/m/Y', strtotime($fecha)); 
-                                            ?>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <a href="<?= base_url('/usuarios/ver/' . $usuario['id_usuario']) ?>" 
-                                                   class="btn btn-sm btn-outline-info" title="Ver detalles">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                                <a href="<?= base_url('/usuarios/editar/' . $usuario['id_usuario']) ?>" 
-                                                   class="btn btn-sm btn-outline-warning" title="Editar">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
-                                                <button type="button" class="btn btn-sm btn-outline-warning"
-                                                        onclick="cambiarEstado(<?= $usuario['id_usuario'] ?>, '<?= $usuario['username'] ?>', <?= $usuario['is_active'] ?>)"
-                                                        title="<?= $usuario['is_active'] ? 'Desactivar' : 'Activar' ?>">
-                                                    <i class="fas fa-<?= $usuario['is_active'] ? 'ban' : 'check' ?>"></i>
-                                                </button>
-                                                <?php if ($usuario['id_usuario'] != session()->get('usuario_id')): ?>
-                                                    <button type="button" class="btn btn-sm btn-outline-danger" 
-                                                            onclick="confirmarEliminacion(<?= $usuario['id_usuario'] ?>, '<?= $usuario['username'] ?>')"
-                                                            title="Eliminar">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                <?php endif; ?>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr>
-                                    <td colspan="7" class="text-center text-muted">
-                                        <i class="fas fa-users fa-2x mb-2"></i><br>
-                                        No hay usuarios registrados
-                                    </td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
+    <div class="vgh-card-body">
+        <!-- Filtros de Búsqueda -->
+        <div class="vgh-filter-bar">
+            <div class="vgh-input-group">
+                <i class="fas fa-search"></i>
+                <input type="text" class="vgh-input" id="buscarUsuario" placeholder="Buscar por usuario, nombre completo o correo...">
             </div>
+            <div>
+                <select class="vgh-select" id="filtroRol">
+                    <option value="">Todos los roles</option>
+                    <!-- Se llenan dinámicamente -->
+                </select>
+            </div>
+            <div>
+                <select class="vgh-select" id="filtroEstado">
+                    <option value="">Todos los estados</option>
+                    <option value="Activo">Activos</option>
+                    <option value="Inactivo">Inactivos</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tabla de Usuarios -->
+        <div class="vgh-table-container">
+            <table class="vgh-table" id="tablaUsuarios">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-user-circle"></i> Usuario</th>
+                        <th><i class="fas fa-signature"></i> Nombre Completo</th>
+                        <th><i class="fas fa-shield-alt"></i> Rol</th>
+                        <th><i class="fas fa-envelope"></i> Email</th>
+                        <th><i class="fas fa-check-circle"></i> Estado</th>
+                        <th><i class="fas fa-calendar-alt"></i> Fecha Creación</th>
+                        <th class="text-center"><i class="fas fa-cog"></i> Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (!empty($usuarios)): ?>
+                        <?php foreach ($usuarios as $usuario): ?>
+                            <tr>
+                                <td><strong><?= sanitize_output($usuario['username']) ?></strong></td>
+                                <td><?= sanitize_output($usuario['nombre_completo']) ?></td>
+                                <td>
+                                    <span class="vgh-badge vgh-badge-wine">
+                                        <?= sanitize_output($usuario['nombre_rol']) ?>
+                                    </span>
+                                </td>
+                                <td><?= sanitize_output($usuario['email']) ?></td>
+                                <td>
+                                    <?php if ($usuario['is_active']): ?>
+                                        <span class="vgh-badge vgh-badge-green"><i class="fas fa-check-circle"></i> Activo</span>
+                                    <?php else: ?>
+                                        <span class="vgh-badge vgh-badge-red"><i class="fas fa-ban"></i> Inactivo</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php 
+                                    $fecha = isset($usuario['created_at']) ? $usuario['created_at'] : date('Y-m-d');
+                                    echo date('d/m/Y', strtotime($fecha)); 
+                                    ?>
+                                </td>
+                                <td class="text-center">
+                                    <div class="vgh-action-group">
+                                        <a href="<?= base_url('/usuarios/ver/' . $usuario['id_usuario']) ?>" 
+                                           class="vgh-action-btn view" title="Ver detalles del usuario">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="<?= base_url('/usuarios/editar/' . $usuario['id_usuario']) ?>" 
+                                           class="vgh-action-btn edit" title="Editar credenciales y rol">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="vgh-action-btn toggle"
+                                                onclick="cambiarEstado(<?= $usuario['id_usuario'] ?>, '<?= $usuario['username'] ?>', <?= $usuario['is_active'] ? 1 : 0 ?>)"
+                                                title="<?= $usuario['is_active'] ? 'Desactivar acceso' : 'Activar acceso' ?>">
+                                            <i class="fas fa-<?= $usuario['is_active'] ? 'ban' : 'check' ?>"></i>
+                                        </button>
+                                        <?php if ($usuario['id_usuario'] != session()->get('usuario_id')): ?>
+                                            <button type="button" class="vgh-action-btn delete" 
+                                                    onclick="confirmarEliminacion(<?= $usuario['id_usuario'] ?>, '<?= $usuario['username'] ?>')"
+                                                    title="Eliminar usuario">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr class="no-data-row">
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fas fa-user-shield fa-3x mb-3 d-block text-muted"></i>
+                                No hay usuarios registrados en el sistema.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Barra de Paginación Unificada (50 registros por página) -->
+        <div class="vgh-pagination-bar">
+            <div class="vgh-pagination-info" id="infoUsuarios">
+                Mostrando 0 usuarios
+            </div>
+            <nav aria-label="Navegación de usuarios">
+                <ul class="vgh-pagination" id="paginacionUsuarios"></ul>
+            </nav>
         </div>
     </div>
 </div>
+<?= $this->endSection() ?>
 
-<!-- Scripts específicos -->
+<?= $this->section('scripts') ?>
 <script>
-$(document).ready(function() {
-    // Búsqueda en tiempo real
-    $('#buscarUsuario').on('keyup', function() {
-        const valor = $(this).val().toLowerCase();
-        $('tbody tr').filter(function() {
-            $(this).toggle($(this).text().toLowerCase().indexOf(valor) > -1);
-        });
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Inicializar Paginador ES6+ a 50 registros por página
+    const paginador = new VGHTablePaginator({
+        tableSelector: '#tablaUsuarios',
+        paginationContainerId: 'paginacionUsuarios',
+        infoContainerId: 'infoUsuarios',
+        pageSize: 50,
+        searchInputId: 'buscarUsuario',
+        filterSelects: [
+            { id: 'filtroRol', columnIdx: 2 },
+            { id: 'filtroEstado', columnIdx: 4 }
+        ],
+        entityName: 'usuarios'
     });
 
-    // Filtro por rol
-    $('#filtroRol').on('change', function() {
-        const rol = $(this).val();
-        if (rol === '') {
-            $('tbody tr').show();
-        } else {
-            $('tbody tr').each(function() {
-                const rolUsuario = $(this).find('td:nth-child(3)').text().trim();
-                $(this).toggle(rolUsuario.includes(rol));
-            });
-        }
-    });
-
-    // Filtro por estado
-    $('#filtroEstado').on('change', function() {
-        const estado = $(this).val();
-        if (estado === '') {
-            $('tbody tr').show();
-        } else {
-            $('tbody tr').each(function() {
-                const estadoUsuario = $(this).find('td:nth-child(5) .badge').hasClass('bg-success') ? '1' : '0';
-                $(this).toggle(estadoUsuario === estado);
-            });
-        }
-    });
-
-    // Cargar roles para el filtro
-    $.get('<?= base_url('/personal/getRoles') ?>', function(data) {
-        const select = $('#filtroRol');
-        data.forEach(function(rol) {
-            select.append(`<option value="${rol.nombre_rol}">${rol.nombre_rol}</option>`);
-        });
-    }).fail(function() {
-        console.log('Error al cargar roles');
-    });
+    // 2. Cargar Roles Dinámicamente para el filtro
+    fetch('<?= base_url('/personal/getRoles') ?>')
+        .then(response => response.json())
+        .then(roles => {
+            const selectRol = document.getElementById('filtroRol');
+            if (selectRol && Array.isArray(roles)) {
+                roles.forEach(rol => {
+                    const opt = document.createElement('option');
+                    opt.value = rol.nombre_rol;
+                    opt.textContent = rol.nombre_rol;
+                    selectRol.appendChild(opt);
+                });
+            }
+        })
+        .catch(err => console.error('Error cargando roles:', err));
 });
 
 function cambiarEstado(id, username, estadoActual) {
@@ -186,7 +173,7 @@ function cambiarEstado(id, username, estadoActual) {
             success: function(response) {
                 if (response.success) {
                     showAlert(response.message, 'success');
-                    location.reload();
+                    setTimeout(() => location.reload(), 1200);
                 } else {
                     showAlert('Error: ' + response.message, 'error');
                 }
@@ -209,7 +196,7 @@ function confirmarEliminacion(id, username) {
             success: function(response) {
                 if (response.success) {
                     showAlert('Usuario eliminado correctamente', 'success');
-                    location.reload();
+                    setTimeout(() => location.reload(), 1200);
                 } else {
                     showAlert('Error al eliminar usuario: ' + response.message, 'error');
                 }
@@ -220,23 +207,5 @@ function confirmarEliminacion(id, username) {
         });
     }
 }
-
-function showAlert(message, type) {
-    // Implementar sistema de alertas similar al de otras vistas
-    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
-    const alertHtml = `
-        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
-            ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    `;
-    $('.card-body').prepend(alertHtml);
-    
-    // Auto-ocultar después de 5 segundos
-    setTimeout(() => {
-        $('.alert').fadeOut();
-    }, 5000);
-}
 </script>
-
 <?= $this->endSection() ?>

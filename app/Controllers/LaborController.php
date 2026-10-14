@@ -119,16 +119,24 @@ class LaborController extends BaseController
                 'personal_activo' => count(array_unique(array_column($labores, 'id_personal')))
             ];
 
-            // Paginación básica
+            // Paginación a 50 registros por página
+            $totalRegistros = count($labores);
+            $porPagina = 50;
+            $paginaActual = max(1, (int)($filtros['pagina'] ?? 1));
+            $totalPaginas = max(1, (int)ceil($totalRegistros / $porPagina));
+            $offset = ($paginaActual - 1) * $porPagina;
+            $laboresPaginadas = array_slice($labores, $offset, $porPagina);
+
             $paginacion = [
-                'pagina_actual' => $filtros['pagina'],
-                'total_paginas' => 1,
-                'total_registros' => count($labores)
+                'pagina_actual' => $paginaActual,
+                'total_paginas' => $totalPaginas,
+                'total_registros' => $totalRegistros,
+                'por_pagina' => $porPagina
             ];
             
             return $this->response->setJSON([
                 'success' => true,
-                'data' => $labores,
+                'data' => $laboresPaginadas,
                 'estadisticas' => $estadisticas,
                 'paginacion' => $paginacion
             ]);

@@ -367,7 +367,7 @@ class InsumoController extends BaseController
                 'categoria' => $input['categoria'] ?? '',
                 'estado' => $input['estado'] ?? '',
                 'pagina' => (int)($input['pagina'] ?? 1),
-                'limite' => (int)($input['limite'] ?? 10)
+                'limite' => (int)($input['limite'] ?? 50)
             ];
 
             $insumos = $this->insumoModel->getInsumosConFiltros($filtros);

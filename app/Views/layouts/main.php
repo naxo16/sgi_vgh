@@ -33,9 +33,8 @@
                     <p class="company-subtitle">Sistema de Gestión Integral</p>
                 </div>
             </div>
-            <!-- Botón cerrar solo visible en móviles dentro del drawer -->
-            <button class="sidebar-close-btn d-lg-none" id="sidebarCloseBtn" aria-label="Cerrar navegación">
-                <i class="fas fa-times"></i>
+            <button class="sidebar-toggle-btn" id="sidebarToggleInside" type="button" aria-label="Alternar menú lateral">
+                <i class="fas fa-bars"></i>
             </button>
         </div>
         

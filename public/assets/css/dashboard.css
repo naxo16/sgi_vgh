@@ -155,22 +155,29 @@ a {
   letter-spacing: 1px;
 }
 
-.sidebar-close-btn {
-  background: rgba(255, 255, 255, 0.15);
-  border: none;
+.sidebar-toggle-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background var(--transition-speed) ease;
+  transition: all var(--transition-speed) ease;
+  flex-shrink: 0;
 }
 
-.sidebar-close-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+.sidebar-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--gold-accent);
+  transform: scale(1.08);
+}
+
+.sidebar-toggle-btn:active {
+  transform: scale(0.95);
 }
 
 /* Navegación del Sidebar */
@@ -271,19 +278,31 @@ a {
   width: var(--sidebar-collapsed-width);
 }
 
+.sidebar.collapsed .sidebar-header {
+  padding: 1.25rem 0.5rem;
+  justify-content: center;
+}
+
 .sidebar.collapsed .logo-text,
 .sidebar.collapsed .company-title,
 .sidebar.collapsed .company-subtitle,
 .sidebar.collapsed .nav-text,
-.sidebar.collapsed .sidebar-footer {
+.sidebar.collapsed .sidebar-footer,
+.sidebar.collapsed .sidebar-toggle-btn {
   opacity: 0;
   pointer-events: none;
-  display: none;
+  display: none !important;
 }
 
 .sidebar.collapsed .logo-container {
   justify-content: center;
   width: 100%;
+}
+
+.sidebar.collapsed .logo-icon {
+  margin: 0;
+  font-size: 1.85rem;
+  cursor: pointer;
 }
 
 .sidebar.collapsed .nav-link {
@@ -332,30 +351,34 @@ a {
   gap: 1.1rem;
 }
 
-/* Botón Hamburguesa Institucional */
+/* Botón Hamburguesa Institucional Redondo */
 .hamburger-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   background: rgba(114, 47, 55, 0.08);
+  border: 1px solid rgba(114, 47, 55, 0.16);
   color: var(--wine-primary);
-  border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
-  transition: all 0.25s ease;
+  font-size: 1.15rem;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(114, 47, 55, 0.08);
+  flex-shrink: 0;
 }
 
 .hamburger-btn:hover {
-  background: rgba(114, 47, 55, 0.16);
-  color: var(--wine-hover);
-  transform: scale(1.05);
+  background: var(--wine-primary);
+  color: #ffffff;
+  border-color: var(--wine-primary);
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(114, 47, 55, 0.25);
 }
 
 .hamburger-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 
 .page-header-info {
@@ -602,6 +625,517 @@ a {
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
   font-size: 0.92rem;
+}
+
+/* ==============================================================================
+   4.1 SISTEMA DE COMPONENTES NATIVO VGH (CSS3 PURO)
+   Tarjetas, Tablas de Lujo, Botones Vitivinícolas, Insignias y Paginación
+   ============================================================================== */
+
+/* Contenedor y Tarjeta VGH */
+.vgh-card {
+  background: #ffffff;
+  border-radius: var(--border-radius);
+  border: 1px solid rgba(45, 27, 46, 0.08);
+  box-shadow: 0 4px 20px rgba(45, 27, 46, 0.05);
+  margin-bottom: 1.75rem;
+  overflow: hidden;
+  transition: box-shadow var(--transition-speed) ease;
+}
+
+.vgh-card:hover {
+  box-shadow: 0 8px 28px rgba(45, 27, 46, 0.09);
+}
+
+.vgh-card-header {
+  background: #ffffff;
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.vgh-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--wine-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.vgh-card-title i {
+  color: var(--gold-accent);
+}
+
+.vgh-card-body {
+  padding: 1.75rem;
+}
+
+/* Grilla de Estadísticas de Módulos (VGH Stat Cards) */
+.vgh-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.vgh-stat-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 10px rgba(45, 27, 46, 0.04);
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.vgh-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(45, 27, 46, 0.08);
+}
+
+.vgh-stat-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+
+.vgh-stat-card.wine::before { background: var(--wine-primary); }
+.vgh-stat-card.green::before { background: var(--success-green); }
+.vgh-stat-card.gold::before { background: var(--gold-accent); }
+.vgh-stat-card.blue::before { background: var(--info-blue); }
+.vgh-stat-card.slate::before { background: var(--deep-burgundy); }
+
+.vgh-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.vgh-stat-card.wine .vgh-stat-icon { background: linear-gradient(135deg, var(--wine-primary), var(--deep-burgundy)); }
+.vgh-stat-card.green .vgh-stat-icon { background: linear-gradient(135deg, var(--success-green), #196f3d); }
+.vgh-stat-card.gold .vgh-stat-icon { background: linear-gradient(135deg, var(--gold-accent), #9a7d18); }
+.vgh-stat-card.blue .vgh-stat-icon { background: linear-gradient(135deg, var(--info-blue), #1b4f72); }
+.vgh-stat-card.slate .vgh-stat-icon { background: linear-gradient(135deg, var(--deep-burgundy), #432844); }
+
+.vgh-stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.vgh-stat-val {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.1;
+  margin-bottom: 0.2rem;
+}
+
+.vgh-stat-lbl {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* Filtros y Controles de Búsqueda */
+.vgh-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  background: rgba(114, 47, 55, 0.02);
+  padding: 1.25rem;
+  border-radius: 12px;
+  border: 1px solid rgba(114, 47, 55, 0.08);
+}
+
+.vgh-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.vgh-input-group i {
+  position: absolute;
+  left: 1rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  font-size: 0.95rem;
+}
+
+.vgh-input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  color: var(--text-dark);
+  background: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.vgh-input.no-icon {
+  padding-left: 1rem;
+}
+
+.vgh-select {
+  width: 100%;
+  padding: 0.65rem 2rem 0.65rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  color: var(--text-dark);
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vgh-input:focus, .vgh-select:focus {
+  outline: none;
+  border-color: var(--wine-primary);
+  box-shadow: 0 0 0 3px rgba(114, 47, 55, 0.14);
+}
+
+/* Botones VGH */
+.vgh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+.vgh-btn-primary {
+  background: linear-gradient(135deg, var(--wine-primary) 0%, var(--wine-hover) 100%);
+  color: #ffffff;
+  border-color: var(--wine-primary);
+  box-shadow: 0 2px 8px rgba(114, 47, 55, 0.25);
+}
+
+.vgh-btn-primary:hover {
+  background: linear-gradient(135deg, var(--wine-hover) 0%, var(--deep-burgundy) 100%);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(114, 47, 55, 0.35);
+}
+
+.vgh-btn-secondary {
+  background: #ffffff;
+  color: var(--wine-primary);
+  border-color: rgba(114, 47, 55, 0.25);
+}
+
+.vgh-btn-secondary:hover {
+  background: rgba(114, 47, 55, 0.06);
+  color: var(--wine-hover);
+  border-color: var(--wine-primary);
+  transform: translateY(-1px);
+}
+
+.vgh-btn-success {
+  background: linear-gradient(135deg, var(--success-green) 0%, #1e8449 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(39, 174, 96, 0.25);
+}
+
+.vgh-btn-success:hover {
+  background: linear-gradient(135deg, #1e8449 0%, #145a32 100%);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(39, 174, 96, 0.35);
+}
+
+.vgh-btn-danger {
+  background: var(--danger-red);
+  color: #ffffff;
+}
+
+.vgh-btn-danger:hover {
+  background: var(--danger-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Tabla Vitivinícola de Lujo (VGH Table) */
+.vgh-table-container {
+  border-radius: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+}
+
+.vgh-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.vgh-table thead th {
+  background: linear-gradient(135deg, var(--wine-primary) 0%, var(--deep-burgundy) 100%);
+  color: #ffffff;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 0.95rem 1.1rem;
+  border: none;
+  white-space: nowrap;
+}
+
+.vgh-table thead th i {
+  color: var(--gold-accent);
+  margin-right: 0.35rem;
+}
+
+.vgh-table tbody tr {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  transition: background-color 0.2s ease;
+}
+
+.vgh-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.vgh-table tbody tr:hover {
+  background-color: rgba(114, 47, 55, 0.035);
+}
+
+.vgh-table tbody td {
+  padding: 0.9rem 1.1rem;
+  vertical-align: middle;
+  color: var(--text-dark);
+}
+
+/* Botones de Acción en Tablas */
+.vgh-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.vgh-action-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  background: transparent;
+}
+
+.vgh-action-btn.view {
+  color: var(--info-blue);
+  background: rgba(41, 128, 185, 0.1);
+  border-color: rgba(41, 128, 185, 0.2);
+}
+
+.vgh-action-btn.view:hover {
+  background: var(--info-blue);
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+.vgh-action-btn.edit {
+  color: #b8972e;
+  background: rgba(212, 175, 55, 0.12);
+  border-color: rgba(212, 175, 55, 0.25);
+}
+
+.vgh-action-btn.edit:hover {
+  background: var(--gold-accent);
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+.vgh-action-btn.delete {
+  color: var(--danger-red);
+  background: rgba(192, 57, 43, 0.1);
+  border-color: rgba(192, 57, 43, 0.2);
+}
+
+.vgh-action-btn.delete:hover {
+  background: var(--danger-red);
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+.vgh-action-btn.toggle {
+  color: var(--wine-secondary);
+  background: rgba(139, 74, 87, 0.1);
+  border-color: rgba(139, 74, 87, 0.2);
+}
+
+.vgh-action-btn.toggle:hover {
+  background: var(--wine-secondary);
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+/* Insignias (Badges) */
+.vgh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.vgh-badge-wine {
+  background: rgba(114, 47, 55, 0.12);
+  color: var(--wine-primary);
+  border: 1px solid rgba(114, 47, 55, 0.2);
+}
+
+.vgh-badge-green {
+  background: rgba(39, 174, 96, 0.12);
+  color: #196f3d;
+  border: 1px solid rgba(39, 174, 96, 0.25);
+}
+
+.vgh-badge-gold {
+  background: rgba(212, 175, 55, 0.15);
+  color: #8c6f14;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.vgh-badge-blue {
+  background: rgba(41, 128, 185, 0.12);
+  color: #1b4f72;
+  border: 1px solid rgba(41, 128, 185, 0.25);
+}
+
+.vgh-badge-red {
+  background: rgba(192, 57, 43, 0.12);
+  color: var(--danger-red);
+  border: 1px solid rgba(192, 57, 43, 0.25);
+}
+
+.vgh-badge-gray {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+/* Barra de Paginación Unificada (50 registros por página) */
+.vgh-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.vgh-pagination-info {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.vgh-pagination-info strong {
+  color: var(--wine-primary);
+}
+
+.vgh-pagination {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+}
+
+.vgh-page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  text-decoration: none;
+}
+
+.vgh-page-btn:hover:not(:disabled):not(.active) {
+  background: rgba(114, 47, 55, 0.08);
+  border-color: var(--wine-primary);
+  color: var(--wine-primary);
+  transform: translateY(-1px);
+}
+
+.vgh-page-btn.active {
+  background: linear-gradient(135deg, var(--wine-primary), var(--deep-burgundy));
+  border-color: var(--wine-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(114, 47, 55, 0.25);
+  font-weight: 700;
+}
+
+.vgh-page-btn:disabled, .vgh-page-btn.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.vgh-page-ellipsis {
+  padding: 0 0.4rem;
+  color: var(--text-muted);
+  font-weight: 700;
 }
 
 /* ==============================================================================

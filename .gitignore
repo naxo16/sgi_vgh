@@ -46,6 +46,7 @@ $RECYCLE.BIN/
 .env.production
 .env.development
 .env.testing
+cookies.txt
 .vagrant
 Vagrantfile
 env

@@ -269,7 +269,7 @@ class SectorController extends BaseController
                 'nombre' => $this->request->getGet('nombre'),
                 'estado' => $this->request->getGet('estado'),
                 'pagina' => (int)$this->request->getGet('pagina', FILTER_SANITIZE_NUMBER_INT) ?: 1,
-                'limite' => (int)$this->request->getGet('limite', FILTER_SANITIZE_NUMBER_INT) ?: 10
+                'limite' => (int)$this->request->getGet('limite', FILTER_SANITIZE_NUMBER_INT) ?: 50
             ];
 
             // Obtener sectores con filtros
