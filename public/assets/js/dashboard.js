@@ -62,21 +62,32 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function initializeCharts() {
+    const dData = window.dashboardData || {};
+    
     // Chart 1: Labores Realizadas (Line Chart)
     const ctx1 = document.getElementById('laboresChart');
     if (ctx1) {
+        const labels1 = (dData.laboresLabels && dData.laboresLabels.length > 0) 
+            ? dData.laboresLabels 
+            : ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'];
+        const data1 = (dData.laboresData && dData.laboresData.length > 0) 
+            ? dData.laboresData 
+            : [12, 19, 15, 25, 22, 30];
+
         new Chart(ctx1, {
             type: 'line',
             data: {
-                labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                labels: labels1,
                 datasets: [{
-                    label: 'Labores Completadas',
-                    data: [12, 19, 15, 25, 22, 30],
+                    label: 'Labores Realizadas',
+                    data: data1,
                     borderColor: '#722F37',
-                    backgroundColor: 'rgba(114, 47, 55, 0.1)',
+                    backgroundColor: 'rgba(114, 47, 55, 0.15)',
                     borderWidth: 3,
                     fill: true,
-                    tension: 0.4
+                    tension: 0.35,
+                    pointBackgroundColor: '#722F37',
+                    pointRadius: 5
                 }]
             },
             options: {
@@ -91,7 +102,7 @@ function initializeCharts() {
                     y: {
                         beginAtZero: true,
                         grid: {
-                            color: 'rgba(0,0,0,0.1)'
+                            color: 'rgba(0,0,0,0.06)'
                         }
                     },
                     x: {
@@ -107,18 +118,28 @@ function initializeCharts() {
     // Chart 2: Workers Distribution (Doughnut Chart)
     const ctx2 = document.getElementById('workersChart');
     if (ctx2) {
+        const labels2 = (dData.workersLabels && dData.workersLabels.length > 0)
+            ? dData.workersLabels
+            : ['Indefinido', 'Plazo Fijo', 'Temporada', 'Honorarios'];
+        const data2 = (dData.workersData && dData.workersData.length > 0)
+            ? dData.workersData
+            : [45, 25, 20, 10];
+
         new Chart(ctx2, {
             type: 'doughnut',
             data: {
-                labels: ['Activos', 'Inactivos', 'Temporales'],
+                labels: labels2,
                 datasets: [{
-                    data: [45, 8, 12],
+                    data: data2,
                     backgroundColor: [
                         '#27AE60',
-                        '#E74C3C',
-                        '#F39C12'
+                        '#2980B9',
+                        '#F39C12',
+                        '#8E44AD',
+                        '#E74C3C'
                     ],
-                    borderWidth: 0
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
                 }]
             },
             options: {
@@ -128,7 +149,7 @@ function initializeCharts() {
                     legend: {
                         position: 'bottom',
                         labels: {
-                            padding: 20,
+                            padding: 15,
                             usePointStyle: true
                         }
                     }

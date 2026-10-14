@@ -99,11 +99,11 @@
               <i class="fas fa-users"></i>
             </div>
           </div>
-          <div class="kpi-value">47</div>
+          <div class="kpi-value"><?= number_format($totalTrabajadores ?? 0) ?></div>
           <div class="kpi-label">Trabajadores Activos</div>
           <div class="kpi-change positive">
-            <i class="fas fa-arrow-up"></i>
-            +3 este mes
+            <i class="fas fa-check-circle"></i>
+            Dotación en terreno
           </div>
         </div>
 
@@ -113,11 +113,11 @@
               <i class="fas fa-seedling"></i>
             </div>
           </div>
-          <div class="kpi-value">156</div>
+          <div class="kpi-value"><?= number_format($totalLabores ?? 0) ?></div>
           <div class="kpi-label">Labores Registradas</div>
           <div class="kpi-change positive">
             <i class="fas fa-arrow-up"></i>
-            +12 esta semana
+            Trazabilidad histórica
           </div>
         </div>
 
@@ -127,11 +127,11 @@
               <i class="fas fa-boxes"></i>
             </div>
           </div>
-          <div class="kpi-value">$2.4M</div>
+          <div class="kpi-value">$<?= number_format(($totalConsumo ?? 0) / 1000000, 1) ?>M</div>
           <div class="kpi-label">Insumos Consumidos</div>
-          <div class="kpi-change negative">
-            <i class="fas fa-arrow-down"></i>
-            -5% vs mes anterior
+          <div class="kpi-change positive">
+            <i class="fas fa-cubes"></i>
+            <?= number_format($totalInsumos ?? 0) ?> insumos en stock
           </div>
         </div>
 
@@ -141,10 +141,10 @@
               <i class="fas fa-map-marked-alt"></i>
             </div>
           </div>
-          <div class="kpi-value">12</div>
+          <div class="kpi-value"><?= number_format($totalSectores ?? 0) ?></div>
           <div class="kpi-label">Sectores Activos</div>
           <div class="kpi-change positive">
-            <i class="fas fa-arrow-up"></i>
+            <i class="fas fa-check-circle"></i>
             100% operativos
           </div>
         </div>
@@ -155,17 +155,17 @@
         <div class="chart-card">
           <h3 class="chart-title">
             <i class="fas fa-chart-line"></i>
-            Labores por Sector (Últimos 30 días)
+            Labores Agrícolas por Período
           </h3>
           <div class="chart-container">
-            <canvas id="laborsChart"></canvas>
+            <canvas id="laboresChart"></canvas>
           </div>
         </div>
 
         <div class="chart-card">
           <h3 class="chart-title">
             <i class="fas fa-chart-pie"></i>
-            Distribución de Personal
+            Distribución de Personal por Contrato
           </h3>
           <div class="chart-container">
             <canvas id="workersChart"></canvas>
@@ -177,38 +177,24 @@
       <div class="activity-section fade-in">
         <h3 class="chart-title">
           <i class="fas fa-clock"></i>
-          Actividad Reciente
+          Actividad Reciente en Terreno
         </h3>
         
-        <div class="activity-item">
-          <div class="activity-icon labor">
-            <i class="fas fa-seedling"></i>
-          </div>
-          <div class="activity-content">
-            <div class="activity-title">Nueva labor registrada: Poda en Sector Norte</div>
-            <div class="activity-time">Hace 2 horas - Juan Pérez</div>
-          </div>
-        </div>
-
-        <div class="activity-item">
-          <div class="activity-icon worker">
-            <i class="fas fa-user-plus"></i>
-          </div>
-          <div class="activity-content">
-            <div class="activity-title">Nuevo trabajador registrado: María González</div>
-            <div class="activity-time">Hace 4 horas - Recursos Humanos</div>
-          </div>
-        </div>
-
-        <div class="activity-item">
-          <div class="activity-icon supply">
-            <i class="fas fa-box"></i>
-          </div>
-          <div class="activity-content">
-            <div class="activity-title">Consumo de insumos: Fertilizante orgánico</div>
-            <div class="activity-time">Hace 6 horas - Sector Sur</div>
-          </div>
-        </div>
+        <?php if (!empty($actividadesRecientes)): ?>
+          <?php foreach ($actividadesRecientes as $act): ?>
+            <div class="activity-item">
+              <div class="activity-icon labor">
+                <i class="fas fa-seedling"></i>
+              </div>
+              <div class="activity-content">
+                <div class="activity-title"><?= esc($act['tipo_labor']) ?> — <?= esc($act['nombre_sector'] ?? 'Sector General') ?></div>
+                <div class="activity-time"><?= date('d/m/Y', strtotime($act['fecha_labor'])) ?> · <?= esc($act['nombre_completo'] ?? 'Personal asignado') ?></div>
+              </div>
+            </div>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <p class="text-muted p-3">No hay actividades recientes registradas.</p>
+        <?php endif; ?>
       </div>
 
       <!-- Module Cards -->
@@ -343,6 +329,14 @@
     </div>
   </div>
 
+  <script>
+    window.dashboardData = {
+      laboresLabels: <?= json_encode($chartLaboresLabels ?? []) ?>,
+      laboresData: <?= json_encode($chartLaboresData ?? []) ?>,
+      workersLabels: <?= json_encode($chartWorkersLabels ?? []) ?>,
+      workersData: <?= json_encode($chartWorkersData ?? []) ?>
+    };
+  </script>
   <script src="<?= base_url('assets/js/dashboard.js') ?>"></script>
 </body>
 </html>
