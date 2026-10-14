@@ -207,7 +207,14 @@ class App extends BaseConfig
     {
         parent::__construct();
         
-        // Override baseURL with environment variable if it exists
-        $this->baseURL = env('app.baseURL', $this->baseURL);
+        // Detección dinámica y tolerante de baseURL según el host y puerto de la petición
+        if (isset($_SERVER['HTTP_HOST'])) {
+            $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
+            $scriptDir = dirname($_SERVER['SCRIPT_NAME'] ?? '');
+            $path = ($scriptDir === '/' || $scriptDir === '\\' || $scriptDir === '.') ? '/' : rtrim(str_replace('\\', '/', $scriptDir), '/') . '/';
+            $this->baseURL = $scheme . '://' . $_SERVER['HTTP_HOST'] . $path;
+        } else {
+            $this->baseURL = env('app.baseURL', 'http://localhost/vgh_sgi/public/');
+        }
     }
 }

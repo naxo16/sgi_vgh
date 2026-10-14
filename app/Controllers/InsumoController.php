@@ -361,7 +361,17 @@ class InsumoController extends BaseController
         if ($redirect) return $redirect;
 
         try {
-            $input = $this->request->getJSON(true);
+            $input = null;
+            try {
+                $input = $this->request->getJSON(true);
+            } catch (\Throwable $t) {
+                $raw = $this->request->getBody();
+                $input = json_decode((string)$raw, true);
+            }
+            if (!is_array($input)) {
+                $input = $this->request->getPost() ?: [];
+            }
+
             $filtros = [
                 'nombre' => $input['nombre'] ?? '',
                 'categoria' => $input['categoria'] ?? '',

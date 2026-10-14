@@ -2,116 +2,118 @@
 
 <?= $this->section('content') ?>
 <div class="vgh-card fade-in">
-    <div class="vgh-card-header">
-        <h2 class="vgh-card-title">
+    <div class="vgh-card__header">
+        <h2 class="vgh-card__title">
             <i class="fas fa-seedling"></i>
             Cuaderno de Campo &mdash; Registro de Labores
         </h2>
-        <a href="<?= base_url('/labores/crear') ?>" class="vgh-btn vgh-btn-primary">
+        <a href="<?= base_url('/labores/crear') ?>" class="vgh-btn vgh-btn--primary">
             <i class="fas fa-plus"></i>
             Registrar Labor
         </a>
     </div>
 
-    <div class="vgh-card-body">
-        <!-- Filtros de búsqueda -->
-        <div class="vgh-filter-bar mb-3">
-            <div>
-                <label class="form-label text-muted small fw-bold">Fecha Desde:</label>
-                <input type="date" class="vgh-input no-icon" id="filtro_fecha_desde" name="filtro_fecha_desde">
+    <div class="vgh-card__body">
+        <!-- Filtros de búsqueda (BEM) -->
+        <div class="vgh-filters">
+            <div class="vgh-filters__row">
+                <div class="vgh-filters__field">
+                    <label class="vgh-filters__label" for="filtro_fecha_desde">Fecha Desde</label>
+                    <input type="date" class="vgh-filters__input vgh-filters__input--no-icon" id="filtro_fecha_desde" name="filtro_fecha_desde">
+                </div>
+                <div class="vgh-filters__field">
+                    <label class="vgh-filters__label" for="filtro_fecha_hasta">Fecha Hasta</label>
+                    <input type="date" class="vgh-filters__input vgh-filters__input--no-icon" id="filtro_fecha_hasta" name="filtro_fecha_hasta">
+                </div>
+                <div class="vgh-filters__field">
+                    <label class="vgh-filters__label" for="filtro_personal">Trabajador Asignado</label>
+                    <select class="vgh-filters__select" id="filtro_personal" name="filtro_personal">
+                        <option value="">Todos los trabajadores</option>
+                    </select>
+                </div>
+                <div class="vgh-filters__field">
+                    <label class="vgh-filters__label" for="filtro_sector">Cuartel o Sector</label>
+                    <select class="vgh-filters__select" id="filtro_sector" name="filtro_sector">
+                        <option value="">Todos los sectores</option>
+                    </select>
+                </div>
             </div>
-            <div>
-                <label class="form-label text-muted small fw-bold">Fecha Hasta:</label>
-                <input type="date" class="vgh-input no-icon" id="filtro_fecha_hasta" name="filtro_fecha_hasta">
-            </div>
-            <div>
-                <label class="form-label text-muted small fw-bold">Trabajador Asignado:</label>
-                <select class="vgh-select" id="filtro_personal" name="filtro_personal">
-                    <option value="">Todos los trabajadores</option>
-                </select>
-            </div>
-            <div>
-                <label class="form-label text-muted small fw-bold">Cuartel o Sector:</label>
-                <select class="vgh-select" id="filtro_sector" name="filtro_sector">
-                    <option value="">Todos los sectores</option>
-                </select>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+                <div class="vgh-filters__wrap" style="flex: 1; min-width: 260px; max-width: 500px;">
+                    <i class="fas fa-search vgh-filters__icon"></i>
+                    <input type="text" class="vgh-filters__input" id="buscar_labor" 
+                           placeholder="Buscar por labor, cuartel, operario o comentarios...">
+                </div>
+                <div style="display: flex; gap: 0.65rem;">
+                    <button type="button" class="vgh-btn vgh-btn--secondary" onclick="limpiarFiltros()">
+                        <i class="fas fa-eraser"></i>
+                        Limpiar Filtros
+                    </button>
+                    <button type="button" class="vgh-btn vgh-btn--success" onclick="exportarLabores()">
+                        <i class="fas fa-file-excel"></i>
+                        Exportar
+                    </button>
+                </div>
             </div>
         </div>
 
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-            <div class="vgh-input-group" style="max-width: 450px;">
-                <i class="fas fa-search"></i>
-                <input type="text" class="vgh-input" id="buscar_labor" 
-                       placeholder="Buscar por labor, cuartel, operario o notas...">
-            </div>
-            <div class="d-flex gap-2">
-                <button type="button" class="vgh-btn vgh-btn-secondary" onclick="limpiarFiltros()">
-                    <i class="fas fa-eraser"></i>
-                    Limpiar Filtros
-                </button>
-                <button type="button" class="vgh-btn vgh-btn-success" onclick="exportarLabores()">
-                    <i class="fas fa-file-excel"></i>
-                    Exportar
-                </button>
-            </div>
-        </div>
-
-        <!-- Estadísticas del Cuaderno de Campo (VGH Stat Cards) -->
-        <div class="vgh-stat-grid" id="estadisticas_labores">
-            <div class="vgh-stat-card wine">
-                <div class="vgh-stat-icon">
+        <!-- Estadísticas del Cuaderno de Campo (VGH Stat Cards BEM) -->
+        <div class="vgh-stats" id="estadisticas_labores">
+            <div class="vgh-stat vgh-stat--wine">
+                <div class="vgh-stat__icon">
                     <i class="fas fa-seedling"></i>
                 </div>
-                <div class="vgh-stat-info">
-                    <span class="vgh-stat-val" id="total_labores">0</span>
-                    <span class="vgh-stat-lbl">Total Labores</span>
+                <div class="vgh-stat__data">
+                    <span class="vgh-stat__value" id="total_labores">0</span>
+                    <span class="vgh-stat__label">Total Labores</span>
                 </div>
             </div>
 
-            <div class="vgh-stat-card green">
-                <div class="vgh-stat-icon">
+            <div class="vgh-stat vgh-stat--green">
+                <div class="vgh-stat__icon">
                     <i class="fas fa-user-clock"></i>
                 </div>
-                <div class="vgh-stat-info">
-                    <span class="vgh-stat-val" id="total_horas">0h</span>
-                    <span class="vgh-stat-lbl">Horas en Terreno</span>
+                <div class="vgh-stat__data">
+                    <span class="vgh-stat__value" id="total_horas">0h</span>
+                    <span class="vgh-stat__label">Horas en Terreno</span>
                 </div>
             </div>
 
-            <div class="vgh-stat-card gold">
-                <div class="vgh-stat-icon">
+            <div class="vgh-stat vgh-stat--gold">
+                <div class="vgh-stat__icon">
                     <i class="fas fa-map-marked-alt"></i>
                 </div>
-                <div class="vgh-stat-info">
-                    <span class="vgh-stat-val" id="sectores_activos">0</span>
-                    <span class="vgh-stat-lbl">Sectores Atendidos</span>
+                <div class="vgh-stat__data">
+                    <span class="vgh-stat__value" id="sectores_activos">0</span>
+                    <span class="vgh-stat__label">Sectores Atendidos</span>
                 </div>
             </div>
 
-            <div class="vgh-stat-card blue">
-                <div class="vgh-stat-icon">
+            <div class="vgh-stat vgh-stat--blue">
+                <div class="vgh-stat__icon">
                     <i class="fas fa-users"></i>
                 </div>
-                <div class="vgh-stat-info">
-                    <span class="vgh-stat-val" id="personal_activo">0</span>
-                    <span class="vgh-stat-lbl">Personal en Faena</span>
+                <div class="vgh-stat__data">
+                    <span class="vgh-stat__value" id="personal_activo">0</span>
+                    <span class="vgh-stat__label">Personal en Faena</span>
                 </div>
             </div>
         </div>
 
-        <!-- Tabla de Labores -->
-        <div class="vgh-table-container">
+        <!-- Tabla Vitivinícola de Labores -->
+        <div class="vgh-table-wrapper">
             <table class="vgh-table" id="tabla_labores">
                 <thead>
                     <tr>
-                        <th><i class="fas fa-calendar-alt"></i> Fecha</th>
-                        <th><i class="fas fa-user"></i> Personal</th>
-                        <th><i class="fas fa-map-marker-alt"></i> Sector</th>
-                        <th><i class="fas fa-clipboard-list"></i> Labor Agrícola</th>
-                        <th><i class="fas fa-clock"></i> Horas</th>
-                        <th><i class="fas fa-boxes"></i> Insumos</th>
-                        <th><i class="fas fa-info-circle"></i> Estado</th>
-                        <th class="text-center"><i class="fas fa-cog"></i> Acciones</th>
+                        <th class="vgh-table__th"><i class="fas fa-calendar-alt"></i> Fecha</th>
+                        <th class="vgh-table__th"><i class="fas fa-user"></i> Personal</th>
+                        <th class="vgh-table__th"><i class="fas fa-map-marker-alt"></i> Sector</th>
+                        <th class="vgh-table__th"><i class="fas fa-clipboard-list"></i> Labor Agrícola</th>
+                        <th class="vgh-table__th"><i class="fas fa-clock"></i> Horas</th>
+                        <th class="vgh-table__th"><i class="fas fa-boxes"></i> Insumos</th>
+                        <th class="vgh-table__th"><i class="fas fa-info-circle"></i> Estado</th>
+                        <th class="vgh-table__th" style="text-align: center;"><i class="fas fa-cog"></i> Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="tbody_labores">
@@ -120,13 +122,13 @@
             </table>
         </div>
 
-        <!-- Barra de Paginación Unificada (50 registros por página) -->
-        <div class="vgh-pagination-bar">
-            <div class="vgh-pagination-info" id="info_labores">
+        <!-- Barra de Paginación Unificada BEM (Exactamente 50 registros por página) -->
+        <div class="vgh-pagination">
+            <div class="vgh-pagination__info" id="info_labores">
                 Cargando registros del cuaderno...
             </div>
             <nav aria-label="Paginación de labores">
-                <ul class="vgh-pagination" id="paginacion"></ul>
+                <ul class="vgh-pagination__list" id="paginacion"></ul>
             </nav>
         </div>
     </div>
@@ -138,7 +140,7 @@
 let paginaActual = 1;
 const laboresPorPagina = 50;
 
-document.addEventListener('DOMContentLoaded', () => {
+window.vghReady(() => {
     cargarPersonal();
     cargarSectores();
     cargarLabores(1);
@@ -197,7 +199,7 @@ function cargarSectores() {
 function cargarLabores(pagina = 1) {
     paginaActual = pagina;
     const tbody = document.getElementById('tbody_labores');
-    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin me-2"></i>Cargando labores del cuaderno...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2.5rem 1rem; color: var(--vgh-text-muted);"><i class="fas fa-spinner fa-spin me-2"></i>Cargando labores del cuaderno...</td></tr>';
     
     const filtros = {
         fecha_desde: document.getElementById('filtro_fecha_desde').value,
@@ -221,12 +223,12 @@ function cargarLabores(pagina = 1) {
                 mostrarEstadisticas(data.estadisticas);
                 mostrarPaginacion(data.paginacion);
             } else {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger"><i class="fas fa-exclamation-circle me-2"></i>Error: ${data.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 2.5rem 1rem; color: var(--vgh-red-primary);"><i class="fas fa-exclamation-circle me-2"></i>Error: ${data.message}</td></tr>`;
             }
         })
         .catch(err => {
             console.error('Error:', err);
-            tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger"><i class="fas fa-exclamation-circle me-2"></i>Error de conexión al cargar labores</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2.5rem 1rem; color: var(--vgh-red-primary);"><i class="fas fa-exclamation-circle me-2"></i>Error de conexión al cargar labores</td></tr>';
         });
 }
 
@@ -235,9 +237,9 @@ function mostrarLabores(labores) {
     
     if (!labores || labores.length === 0) {
         tbody.innerHTML = `
-            <tr>
-                <td colspan="8" class="text-center py-5 text-muted">
-                    <i class="fas fa-seedling fa-3x mb-3 d-block text-muted"></i>
+            <tr class="no-data-row">
+                <td colspan="8" style="text-align: center; padding: 3rem 1rem; color: var(--vgh-text-muted);">
+                    <i class="fas fa-seedling fa-3x" style="display: block; margin-bottom: 1rem; color: var(--vgh-text-light);"></i>
                     No se encontraron labores agrícolas registradas con los filtros seleccionados.
                 </td>
             </tr>
@@ -249,36 +251,36 @@ function mostrarLabores(labores) {
         const fecha = new Date(labor.fecha_labor).toLocaleDateString('es-CL');
         const insumosCount = labor.insumos_count || 0;
         const insumosBadge = insumosCount > 0 ? 
-            `<span class="vgh-badge vgh-badge-wine"><i class="fas fa-boxes"></i> ${insumosCount} insumo${insumosCount > 1 ? 's' : ''}</span>` : 
-            '<span class="text-muted small">Sin insumos</span>';
+            `<span class="vgh-badge vgh-badge--wine"><i class="fas fa-boxes"></i> ${insumosCount} insumo${insumosCount > 1 ? 's' : ''}</span>` : 
+            '<span style="color: var(--vgh-text-muted); font-size: 0.8rem;">Sin insumos</span>';
         
         const desc = labor.tipo_labor || labor.descripcion_labor || 'Labor vitícola';
 
         return `
-            <tr>
-                <td><strong>${fecha}</strong></td>
-                <td>${labor.nombre_completo || labor.nombre_personal || 'Sin asignar'}</td>
-                <td><span class="vgh-badge vgh-badge-gold">${labor.nombre_sector || 'General'}</span></td>
-                <td>
+            <tr class="vgh-table__row">
+                <td class="vgh-table__td"><strong>${fecha}</strong></td>
+                <td class="vgh-table__td">${labor.nombre_completo || labor.nombre_personal || 'Sin asignar'}</td>
+                <td class="vgh-table__td"><span class="vgh-badge vgh-badge--gold">${labor.nombre_sector || 'General'}</span></td>
+                <td class="vgh-table__td">
                     <div style="max-width: 280px;" title="${labor.comentarios || desc}">
                         <strong>${desc}</strong>
-                        ${labor.comentarios ? `<br><small class="text-muted">${labor.comentarios.substring(0, 50)}${labor.comentarios.length > 50 ? '...' : ''}</small>` : ''}
+                        ${labor.comentarios ? `<br><small style="color: var(--vgh-text-muted);">${labor.comentarios.substring(0, 50)}${labor.comentarios.length > 50 ? '...' : ''}</small>` : ''}
                     </div>
                 </td>
-                <td><span class="vgh-badge vgh-badge-green">${labor.horas_trabajadas || 8}h</span></td>
-                <td>${insumosBadge}</td>
-                <td>
-                    <span class="vgh-badge vgh-badge-green"><i class="fas fa-check-circle"></i> Ejecutada</span>
+                <td class="vgh-table__td"><span class="vgh-badge vgh-badge--green">${labor.horas_trabajadas || 8}h</span></td>
+                <td class="vgh-table__td">${insumosBadge}</td>
+                <td class="vgh-table__td">
+                    <span class="vgh-badge vgh-badge--green"><i class="fas fa-check-circle"></i> Ejecutada</span>
                 </td>
-                <td class="text-center">
-                    <div class="vgh-action-group">
-                        <a href="<?= base_url('/labores/ver/') ?>${labor.id_labor}" class="vgh-action-btn view" title="Ver detalle de labor">
+                <td class="vgh-table__td" style="text-align: center;">
+                    <div class="vgh-actions">
+                        <a href="<?= base_url('/labores/ver/') ?>${labor.id_labor}" class="vgh-action-btn vgh-action-btn--view" title="Ver detalle de labor">
                             <i class="fas fa-eye"></i>
                         </a>
-                        <a href="<?= base_url('/labores/editar/') ?>${labor.id_labor}" class="vgh-action-btn edit" title="Editar labor">
+                        <a href="<?= base_url('/labores/editar/') ?>${labor.id_labor}" class="vgh-action-btn vgh-action-btn--edit" title="Editar labor">
                             <i class="fas fa-edit"></i>
                         </a>
-                        <button type="button" class="vgh-action-btn delete" title="Eliminar labor" 
+                        <button type="button" class="vgh-action-btn vgh-action-btn--delete" title="Eliminar labor" 
                                 onclick="confirmarEliminacion(${labor.id_labor})">
                             <i class="fas fa-trash"></i>
                         </button>
@@ -298,60 +300,15 @@ function mostrarEstadisticas(stats) {
 }
 
 function mostrarPaginacion(pag) {
-    const nav = document.getElementById('paginacion');
-    const info = document.getElementById('info_labores');
-
-    const total = pag ? pag.total_registros : 0;
-    const actual = pag ? pag.pagina_actual : 1;
-    const totalP = pag ? pag.total_paginas : 1;
-    
-    const inicio = total > 0 ? ((actual - 1) * laboresPorPagina) + 1 : 0;
-    const fin = Math.min(actual * laboresPorPagina, total);
-
-    if (info) {
-        info.innerHTML = `Mostrando <strong>${inicio}</strong> a <strong>${fin}</strong> de <strong>${total}</strong> labores registradas`;
-    }
-
-    if (totalP <= 1) {
-        nav.innerHTML = '';
-        return;
-    }
-
-    let html = '';
-
-    // Botón anterior
-    const prevDisabled = actual <= 1 ? 'disabled' : '';
-    html += `<li><button type="button" class="vgh-page-btn ${prevDisabled}" onclick="cargarLabores(${actual - 1})" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button></li>`;
-
-    // Ventana de páginas
-    const maxPages = 5;
-    let startPage = Math.max(1, actual - 2);
-    let endPage = Math.min(totalP, startPage + maxPages - 1);
-
-    if (endPage - startPage < maxPages - 1) {
-        startPage = Math.max(1, endPage - maxPages + 1);
-    }
-
-    if (startPage > 1) {
-        html += `<li><button type="button" class="vgh-page-btn" onclick="cargarLabores(1)">1</button></li>`;
-        if (startPage > 2) html += `<li><span class="vgh-page-ellipsis">&hellip;</span></li>`;
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-        const activeClass = i === actual ? 'active' : '';
-        html += `<li><button type="button" class="vgh-page-btn ${activeClass}" onclick="cargarLabores(${i})">${i}</button></li>`;
-    }
-
-    if (endPage < totalP) {
-        if (endPage < totalP - 1) html += `<li><span class="vgh-page-ellipsis">&hellip;</span></li>`;
-        html += `<li><button type="button" class="vgh-page-btn" onclick="cargarLabores(${totalP})">${totalP}</button></li>`;
-    }
-
-    // Botón siguiente
-    const nextDisabled = actual >= totalP ? 'disabled' : '';
-    html += `<li><button type="button" class="vgh-page-btn ${nextDisabled}" onclick="cargarLabores(${actual + 1})" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button></li>`;
-
-    nav.innerHTML = html;
+    window.renderVGHPagination({
+        containerId: 'paginacion',
+        infoId: 'info_labores',
+        total: pag ? pag.total_registros : 0,
+        currentPage: pag ? pag.pagina_actual : 1,
+        pageSize: laboresPorPagina,
+        entityName: 'labores registradas',
+        onPageChange: (p) => cargarLabores(p)
+    });
 }
 
 function limpiarFiltros() {

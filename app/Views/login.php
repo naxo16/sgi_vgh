@@ -7,7 +7,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= base_url('assets/css/login.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('assets/css/login.css?v=' . (file_exists(FCPATH . 'assets/css/login.css') ? filemtime(FCPATH . 'assets/css/login.css') : time())) ?>">
 </head>
 <body>
   <!-- Fondo animado -->
@@ -93,6 +93,6 @@
     <p>© 2025 Sistema de Gestión Integral - Viña Gran Hidalgo | Todos los derechos reservados</p>
   </div>
 
-  <script src="<?= base_url('assets/js/login.js') ?>"></script>
+  <script src="<?= base_url('assets/js/login.js?v=' . (file_exists(FCPATH . 'assets/js/login.js') ? filemtime(FCPATH . 'assets/js/login.js') : time())) ?>"></script>
 </body>
 </html>

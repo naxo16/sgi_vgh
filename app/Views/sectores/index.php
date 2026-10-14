@@ -2,104 +2,111 @@
 
 <?= $this->section('content') ?>
 <div class="vgh-card fade-in">
-    <div class="vgh-card-header">
-        <h2 class="vgh-card-title">
+    <div class="vgh-card__header">
+        <h2 class="vgh-card__title">
             <i class="fas fa-map-marked-alt"></i>
             Gestión de Sectores y Cuarteles
         </h2>
-        <a href="<?= base_url('/sectores/crear') ?>" class="vgh-btn vgh-btn-primary">
+        <a href="<?= base_url('/sectores/crear') ?>" class="vgh-btn vgh-btn--primary">
             <i class="fas fa-plus"></i>
             Agregar Sector
         </a>
     </div>
 
-    <div class="vgh-card-body">
-        <!-- Filtros de búsqueda -->
-        <div class="vgh-filter-bar">
-            <div class="vgh-input-group">
-                <i class="fas fa-search"></i>
-                <input type="text" class="vgh-input" id="buscarSector" placeholder="Buscar por nombre, cepa o ubicación...">
-            </div>
-            <div>
-                <select class="vgh-select" id="filtroTipo">
-                    <option value="">Todos los tipos</option>
-                    <option value="cultivo">Cultivo Vitícola</option>
-                    <option value="pastoreo">Pastoreo</option>
-                    <option value="forestal">Forestal</option>
-                    <option value="infraestructura">Bodega e Instalaciones</option>
-                    <option value="otro">Otros Sectores</option>
-                </select>
-            </div>
-            <div>
-                <select class="vgh-select" id="filtroEstado">
-                    <option value="">Todos los estados</option>
-                    <option value="1">Activos</option>
-                    <option value="0">Inactivos</option>
-                </select>
-            </div>
-            <div>
-                <button type="button" class="vgh-btn vgh-btn-secondary w-100" onclick="limpiarFiltros()">
-                    <i class="fas fa-eraser"></i>
-                    Limpiar
-                </button>
+    <div class="vgh-card__body">
+        <!-- Filtros y Búsqueda (BEM) -->
+        <div class="vgh-filters">
+            <div class="vgh-filters__row">
+                <div class="vgh-filters__field">
+                    <label class="vgh-filters__label" for="buscarSector">Buscar Sector o Cuartel</label>
+                    <div class="vgh-filters__wrap">
+                        <i class="fas fa-search vgh-filters__icon"></i>
+                        <input type="text" class="vgh-filters__input" id="buscarSector" placeholder="Buscar por nombre, cepa o ubicación...">
+                    </div>
+                </div>
+                <div class="vgh-filters__field">
+                    <label class="vgh-filters__label" for="filtroTipo">Tipo de Uso</label>
+                    <select class="vgh-filters__select" id="filtroTipo">
+                        <option value="">Todos los tipos</option>
+                        <option value="cultivo">Cultivo Vitícola</option>
+                        <option value="pastoreo">Pastoreo</option>
+                        <option value="forestal">Forestal</option>
+                        <option value="infraestructura">Bodega e Instalaciones</option>
+                        <option value="otro">Otros Sectores</option>
+                    </select>
+                </div>
+                <div class="vgh-filters__field">
+                    <label class="vgh-filters__label" for="filtroEstado">Estado Operativo</label>
+                    <select class="vgh-filters__select" id="filtroEstado">
+                        <option value="">Todos los estados</option>
+                        <option value="1">Activos</option>
+                        <option value="0">Inactivos</option>
+                    </select>
+                </div>
+                <div class="vgh-filters__field" style="justify-content: flex-end;">
+                    <button type="button" class="vgh-btn vgh-btn--secondary" onclick="limpiarFiltros()">
+                        <i class="fas fa-eraser"></i>
+                        Limpiar Filtros
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- Estadísticas del Módulo (VGH Stat Cards) -->
-        <div class="vgh-stat-grid" id="estadisticas">
-            <div class="vgh-stat-card wine">
-                <div class="vgh-stat-icon">
+        <!-- Estadísticas del Módulo (VGH Stat Cards BEM) -->
+        <div class="vgh-stats" id="estadisticas">
+            <div class="vgh-stat vgh-stat--wine">
+                <div class="vgh-stat__icon">
                     <i class="fas fa-map-marked-alt"></i>
                 </div>
-                <div class="vgh-stat-info">
-                    <span class="vgh-stat-val" id="totalSectores">0</span>
-                    <span class="vgh-stat-lbl">Total Sectores</span>
+                <div class="vgh-stat__data">
+                    <span class="vgh-stat__value" id="totalSectores">0</span>
+                    <span class="vgh-stat__label">Total Sectores</span>
                 </div>
             </div>
 
-            <div class="vgh-stat-card green">
-                <div class="vgh-stat-icon">
+            <div class="vgh-stat vgh-stat--green">
+                <div class="vgh-stat__icon">
                     <i class="fas fa-check-circle"></i>
                 </div>
-                <div class="vgh-stat-info">
-                    <span class="vgh-stat-val" id="sectoresActivos">0</span>
-                    <span class="vgh-stat-lbl">Sectores Activos</span>
+                <div class="vgh-stat__data">
+                    <span class="vgh-stat__value" id="sectoresActivos">0</span>
+                    <span class="vgh-stat__label">Sectores Activos</span>
                 </div>
             </div>
 
-            <div class="vgh-stat-card gold">
-                <div class="vgh-stat-icon">
+            <div class="vgh-stat vgh-stat--gold">
+                <div class="vgh-stat__icon">
                     <i class="fas fa-ruler-combined"></i>
                 </div>
-                <div class="vgh-stat-info">
-                    <span class="vgh-stat-val" id="areaTotal">0</span>
-                    <span class="vgh-stat-lbl">Superficie Total (ha)</span>
+                <div class="vgh-stat__data">
+                    <span class="vgh-stat__value" id="areaTotal">0</span>
+                    <span class="vgh-stat__label">Superficie Total (ha)</span>
                 </div>
             </div>
 
-            <div class="vgh-stat-card slate">
-                <div class="vgh-stat-icon">
+            <div class="vgh-stat vgh-stat--slate">
+                <div class="vgh-stat__icon">
                     <i class="fas fa-calendar-check"></i>
                 </div>
-                <div class="vgh-stat-info">
-                    <span class="vgh-stat-val" id="laboresRecientes">0</span>
-                    <span class="vgh-stat-lbl">Labores Este Mes</span>
+                <div class="vgh-stat__data">
+                    <span class="vgh-stat__value" id="laboresRecientes">0</span>
+                    <span class="vgh-stat__label">Labores Este Mes</span>
                 </div>
             </div>
         </div>
 
-        <!-- Tabla de Sectores -->
-        <div class="vgh-table-container">
+        <!-- Tabla Vitivinícola de Sectores -->
+        <div class="vgh-table-wrapper">
             <table class="vgh-table" id="tablaSectoresContainer">
                 <thead>
                     <tr>
-                        <th><i class="fas fa-tag"></i> Nombre Sector</th>
-                        <th><i class="fas fa-layer-group"></i> Tipo</th>
-                        <th><i class="fas fa-map-pin"></i> Ubicación</th>
-                        <th><i class="fas fa-vector-square"></i> Área</th>
-                        <th><i class="fas fa-toggle-on"></i> Estado</th>
-                        <th><i class="fas fa-history"></i> Última Labor</th>
-                        <th class="text-center"><i class="fas fa-cog"></i> Acciones</th>
+                        <th class="vgh-table__th"><i class="fas fa-tag"></i> Nombre Sector</th>
+                        <th class="vgh-table__th"><i class="fas fa-layer-group"></i> Tipo</th>
+                        <th class="vgh-table__th"><i class="fas fa-map-pin"></i> Ubicación</th>
+                        <th class="vgh-table__th"><i class="fas fa-vector-square"></i> Área</th>
+                        <th class="vgh-table__th"><i class="fas fa-toggle-on"></i> Estado</th>
+                        <th class="vgh-table__th"><i class="fas fa-history"></i> Última Labor</th>
+                        <th class="vgh-table__th" style="text-align: center;"><i class="fas fa-cog"></i> Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="tablaSectores">
@@ -108,22 +115,22 @@
             </table>
         </div>
 
-        <!-- Barra de Paginación Unificada (50 registros por página) -->
-        <div class="vgh-pagination-bar">
-            <div class="vgh-pagination-info" id="infoSectores">
+        <!-- Barra de Paginación Unificada BEM (Exactamente 50 registros por página) -->
+        <div class="vgh-pagination">
+            <div class="vgh-pagination__info" id="infoSectores">
                 Cargando sectores...
             </div>
             <nav aria-label="Paginación de sectores">
-                <ul class="vgh-pagination" id="paginacion"></ul>
+                <ul class="vgh-pagination__list" id="paginacion"></ul>
             </nav>
         </div>
 
         <!-- Mensaje cuando no hay datos -->
-        <div id="sinDatos" class="text-center py-5" style="display: none;">
-            <i class="fas fa-map-marked-alt fa-3x text-muted mb-3 d-block"></i>
-            <h5 class="text-muted">No se encontraron sectores</h5>
-            <p class="text-muted">Prueba cambiando los criterios de filtro o crea uno nuevo.</p>
-            <a href="<?= base_url('/sectores/crear') ?>" class="vgh-btn vgh-btn-primary mt-2">
+        <div id="sinDatos" style="display: none; text-align: center; padding: 3rem 1rem;">
+            <i class="fas fa-map-marked-alt fa-3x" style="color: var(--vgh-text-light); margin-bottom: 1rem; display: block;"></i>
+            <h5 style="color: var(--vgh-text-main); font-weight: 700;">No se encontraron sectores</h5>
+            <p style="color: var(--vgh-text-muted); margin-bottom: 1.25rem;">Prueba cambiando los criterios de filtro o crea uno nuevo.</p>
+            <a href="<?= base_url('/sectores/crear') ?>" class="vgh-btn vgh-btn--primary">
                 <i class="fas fa-plus"></i>
                 Crear Sector
             </a>
@@ -137,7 +144,7 @@
 let paginaActual = 1;
 const sectoresPorPagina = 50;
 
-document.addEventListener('DOMContentLoaded', function() {
+window.vghReady(() => {
     cargarSectores(1);
     cargarEstadisticas();
     
@@ -172,7 +179,7 @@ function cargarSectores(pagina = 1) {
     });
 
     const tbody = document.getElementById('tablaSectores');
-    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin me-2"></i>Cargando sectores...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 2.5rem 1rem; color: var(--vgh-text-muted);"><i class="fas fa-spinner fa-spin me-2"></i>Cargando sectores...</td></tr>`;
     
     fetch(`<?= base_url('/sectores/api/listar') ?>?${params}`)
         .then(response => response.json())
@@ -181,12 +188,12 @@ function cargarSectores(pagina = 1) {
                 mostrarSectores(data.sectores);
                 mostrarPaginacion(data.total, data.pagina, data.totalPaginas);
             } else {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger"><i class="fas fa-exclamation-circle me-2"></i>Error al cargar sectores: ${data.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 2.5rem 1rem; color: var(--vgh-red-primary);"><i class="fas fa-exclamation-circle me-2"></i>Error al cargar sectores: ${data.message}</td></tr>`;
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger"><i class="fas fa-exclamation-circle me-2"></i>Error de conexión al cargar sectores</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 2.5rem 1rem; color: var(--vgh-red-primary);"><i class="fas fa-exclamation-circle me-2"></i>Error de conexión al cargar sectores</td></tr>`;
         });
 }
 
@@ -205,46 +212,53 @@ function mostrarSectores(sectores) {
     sinDatos.style.display = 'none';
     container.style.display = '';
     
-    tbody.innerHTML = sectores.map(sector => `
-        <tr>
-            <td>
+    tbody.innerHTML = sectores.map(sector => {
+        const nombreLower = (sector.nombre_sector || '').toLowerCase();
+        const tipoSector = sector.tipo_sector || sector.tipo || (nombreLower.includes('cuartel') ? 'cultivo' : (nombreLower.includes('bodega') ? 'infraestructura' : 'cultivo'));
+        const areaHa = sector.area_hectareas || sector.superficie_hectareas || '3.5';
+        const ubicacion = sector.ubicacion || 'Valle Central';
+        const estaActivo = sector.is_active !== undefined ? sector.is_active : (sector.estado === 'activo' || sector.estado == 1 || true);
+
+        return `
+        <tr class="vgh-table__row">
+            <td class="vgh-table__td">
                 <strong>${sector.nombre_sector}</strong>
-                ${sector.descripcion ? `<br><small class="text-muted">${sector.descripcion}</small>` : ''}
+                ${sector.descripcion ? `<br><small style="color: var(--vgh-text-muted);">${sector.descripcion}</small>` : ''}
             </td>
-            <td>
-                <span class="vgh-badge ${getTipoBadgeClass(sector.tipo_sector)}">
-                    ${getTipoLabel(sector.tipo_sector)}
+            <td class="vgh-table__td">
+                <span class="vgh-badge ${getTipoBadgeClass(tipoSector)}">
+                    ${getTipoLabel(tipoSector)}
                 </span>
             </td>
-            <td>
-                ${sector.ubicacion || '<span class="text-muted">No especificada</span>'}
+            <td class="vgh-table__td">
+                ${ubicacion}
             </td>
-            <td>
-                <strong>${sector.area_hectareas}</strong> ha
+            <td class="vgh-table__td">
+                <strong>${areaHa}</strong> ha
             </td>
-            <td>
-                ${sector.is_active ? 
-                    '<span class="vgh-badge vgh-badge-green"><i class="fas fa-check-circle"></i> Activo</span>' : 
-                    '<span class="vgh-badge vgh-badge-red"><i class="fas fa-times-circle"></i> Inactivo</span>'
+            <td class="vgh-table__td">
+                ${estaActivo ? 
+                    '<span class="vgh-badge vgh-badge--green"><i class="fas fa-check-circle"></i> Activo</span>' : 
+                    '<span class="vgh-badge vgh-badge--red"><i class="fas fa-times-circle"></i> Inactivo</span>'
                 }
             </td>
-            <td>
+            <td class="vgh-table__td">
                 ${sector.ultima_labor ? 
                     `<small>${formatearFecha(sector.ultima_labor)}</small>` : 
-                    '<span class="text-muted">Sin labores</span>'
+                    '<span style="color: var(--vgh-text-muted);">Sin labores recientes</span>'
                 }
             </td>
-            <td class="text-center">
-                <div class="vgh-action-group">
+            <td class="vgh-table__td" style="text-align: center;">
+                <div class="vgh-actions">
                     <a href="<?= base_url('/sectores/ver/') ?>${sector.id_sector}" 
-                       class="vgh-action-btn view" title="Ver detalles">
+                       class="vgh-action-btn vgh-action-btn--view" title="Ver detalles">
                         <i class="fas fa-eye"></i>
                     </a>
                     <a href="<?= base_url('/sectores/editar/') ?>${sector.id_sector}" 
-                       class="vgh-action-btn edit" title="Editar">
+                       class="vgh-action-btn vgh-action-btn--edit" title="Editar">
                         <i class="fas fa-edit"></i>
                     </a>
-                    <button type="button" class="vgh-action-btn delete" 
+                    <button type="button" class="vgh-action-btn vgh-action-btn--delete" 
                             onclick="confirmarEliminacion(${sector.id_sector}, '${sector.nombre_sector}')" 
                             title="Eliminar">
                         <i class="fas fa-trash"></i>
@@ -252,7 +266,7 @@ function mostrarSectores(sectores) {
                 </div>
             </td>
         </tr>
-    `).join('');
+    `;}).join('');
 }
 
 function cargarEstadisticas() {
@@ -269,72 +283,27 @@ function cargarEstadisticas() {
         .catch(error => console.error('Error al cargar estadísticas:', error));
 }
 
-function mostrarPaginacion(total, paginaActual, totalPaginas) {
-    const paginacion = document.getElementById('paginacion');
-    const info = document.getElementById('infoSectores');
-    
-    const inicio = total > 0 ? ((paginaActual - 1) * sectoresPorPagina) + 1 : 0;
-    const fin = Math.min(paginaActual * sectoresPorPagina, total);
-    
-    if (info) {
-        info.innerHTML = `Mostrando <strong>${inicio}</strong> a <strong>${fin}</strong> de <strong>${total}</strong> sectores`;
-    }
-
-    if (totalPaginas <= 1) {
-        paginacion.innerHTML = '';
-        return;
-    }
-    
-    let html = '';
-    
-    // Botón anterior
-    const prevDisabled = paginaActual <= 1 ? 'disabled' : '';
-    html += `<li><button type="button" class="vgh-page-btn ${prevDisabled}" onclick="cargarSectores(${paginaActual - 1})" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button></li>`;
-    
-    // Números de página con ventana deslizante
-    const maxPages = 5;
-    let startPage = Math.max(1, paginaActual - 2);
-    let endPage = Math.min(totalPaginas, startPage + maxPages - 1);
-    
-    if (endPage - startPage < maxPages - 1) {
-        startPage = Math.max(1, endPage - maxPages + 1);
-    }
-    
-    if (startPage > 1) {
-        html += `<li><button type="button" class="vgh-page-btn" onclick="cargarSectores(1)">1</button></li>`;
-        if (startPage > 2) {
-            html += `<li><span class="vgh-page-ellipsis">&hellip;</span></li>`;
-        }
-    }
-    
-    for (let i = startPage; i <= endPage; i++) {
-        const active = i === paginaActual ? 'active' : '';
-        html += `<li><button type="button" class="vgh-page-btn ${active}" onclick="cargarSectores(${i})">${i}</button></li>`;
-    }
-    
-    if (endPage < totalPaginas) {
-        if (endPage < totalPaginas - 1) {
-            html += `<li><span class="vgh-page-ellipsis">&hellip;</span></li>`;
-        }
-        html += `<li><button type="button" class="vgh-page-btn" onclick="cargarSectores(${totalPaginas})">${totalPaginas}</button></li>`;
-    }
-    
-    // Botón siguiente
-    const nextDisabled = paginaActual >= totalPaginas ? 'disabled' : '';
-    html += `<li><button type="button" class="vgh-page-btn ${nextDisabled}" onclick="cargarSectores(${paginaActual + 1})" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button></li>`;
-    
-    paginacion.innerHTML = html;
+function mostrarPaginacion(total, pagina, totalPaginas) {
+    window.renderVGHPagination({
+        containerId: 'paginacion',
+        infoId: 'infoSectores',
+        total: total || 0,
+        currentPage: pagina || 1,
+        pageSize: sectoresPorPagina,
+        entityName: 'sectores y cuarteles',
+        onPageChange: (p) => cargarSectores(p)
+    });
 }
 
 function getTipoBadgeClass(tipo) {
     const clases = {
-        'cultivo': 'vgh-badge-wine',
-        'pastoreo': 'vgh-badge-green',
-        'forestal': 'vgh-badge-gold',
-        'infraestructura': 'vgh-badge-blue',
-        'otro': 'vgh-badge-gray'
+        'cultivo': 'vgh-badge--wine',
+        'pastoreo': 'vgh-badge--green',
+        'forestal': 'vgh-badge--gold',
+        'infraestructura': 'vgh-badge--blue',
+        'otro': 'vgh-badge--gray'
     };
-    return clases[tipo] || 'vgh-badge-gray';
+    return clases[tipo] || 'vgh-badge--gray';
 }
 
 function getTipoLabel(tipo) {

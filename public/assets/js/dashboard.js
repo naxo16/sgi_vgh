@@ -1,27 +1,39 @@
 /**
  * ==============================================================================
- * CONTROLADOR FRONTEND UNIFICADO - VIÑA GRAN HIDALGO (VGH SGI)
- * Arquitectura ES6+: Sidebar Responsive, Gráficos Chart.js y Motor de Paginación
+ * CONTROLADOR FRONTEND NATIVO (ES6+) - VIÑA GRAN HIDALGO (VGH SGI)
+ * Arquitectura JavaScript Vanilla: Sidebar, Paginador BEM a 50 Registros y Gráficos
  * ==============================================================================
  */
 
+// Utilidad universal para ejecutar código de forma inmediata o cuando el DOM esté listo
+window.vghReady = function (fn) {
+  if (document.readyState !== 'loading') {
+    fn();
+  } else {
+    document.addEventListener('DOMContentLoaded', fn);
+  }
+};
+
+/**
+ * Paginador Universal de Tablas HTML en JavaScript ES6+ Nativo
+ */
 class VGHTablePaginator {
-  /**
-   * Crea un paginador de tablas dinámico y de alto rendimiento (ES6+)
-   * @param {Object} options Configuración del paginador
-   */
   constructor(options = {}) {
     this.tableSelector = options.tableSelector;
-    this.paginationContainerId = options.paginationContainerId;
-    this.infoContainerId = options.infoContainerId;
+    this.paginationId = options.paginationId || options.paginationContainerId;
+    this.infoId = options.infoId || options.infoContainerId;
     this.pageSize = options.pageSize || 50;
     this.searchInputId = options.searchInputId || null;
-    this.filterSelects = options.filterSelects || []; // [{ id: 'filtroRol', columnIdx: 2 }]
+    this.filterSelects = (options.filterSelects || []).map(f => ({
+      id: f.id,
+      colIdx: f.colIdx !== undefined ? f.colIdx : f.columnIdx,
+      exact: f.exact
+    }));
     this.entityName = options.entityName || 'registros';
-    
+
     this.currentPage = 1;
-    this.filteredRows = [];
     this.allRows = [];
+    this.filteredRows = [];
 
     this.init();
   }
@@ -33,63 +45,67 @@ class VGHTablePaginator {
     const tbody = table.querySelector('tbody');
     if (!tbody) return;
 
-    // Obtener todas las filas de datos (ignorando filas vacías/mensaje)
+    // Obtener todas las filas de datos reales
     this.allRows = Array.from(tbody.querySelectorAll('tr')).filter(tr => !tr.classList.contains('no-data-row'));
     this.filteredRows = [...this.allRows];
 
-    // Configurar listeners para filtros
-    this.setupFilterListeners();
+    // Ocultar preventivamente filas más allá de los primeros 50 registros
+    this.applyPageSlice();
 
-    // Renderizar página inicial (50 registros)
+    // Conectar filtros de búsqueda y selección
+    this.bindFilters();
+
+    // Renderizar controles y estado inicial
     this.render();
   }
 
-  setupFilterListeners() {
+  bindFilters() {
     // Filtro de texto libre
     if (this.searchInputId) {
       const searchInput = document.getElementById(this.searchInputId);
       if (searchInput) {
         searchInput.addEventListener('input', () => {
-          this.applyFilters();
+          this.executeFilter();
         });
       }
     }
 
-    // Filtros de selección
+    // Filtros de select (roles, contratos, estados, etc.)
     if (Array.isArray(this.filterSelects)) {
       this.filterSelects.forEach(filter => {
         const select = document.getElementById(filter.id);
         if (select) {
           select.addEventListener('change', () => {
-            this.applyFilters();
+            this.executeFilter();
           });
         }
       });
     }
   }
 
-  applyFilters() {
+  executeFilter() {
     const searchInput = this.searchInputId ? document.getElementById(this.searchInputId) : null;
-    const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    const term = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
     this.filteredRows = this.allRows.filter(row => {
-      // 1. Verificar búsqueda general
+      // 1. Coincidencia en texto general de la fila
       const rowText = row.textContent.toLowerCase();
-      const matchesSearch = !searchTerm || rowText.includes(searchTerm);
-      if (!matchesSearch) return false;
+      if (term && !rowText.includes(term)) {
+        return false;
+      }
 
-      // 2. Verificar selects específicos por columna
+      // 2. Coincidencia en selectores de columna
       for (const filter of this.filterSelects) {
         const select = document.getElementById(filter.id);
-        if (select && select.value) {
-          const expectedVal = select.value.toLowerCase().trim();
+        if (select && select.value !== '') {
+          const expected = select.value.toLowerCase().trim();
           const cells = row.querySelectorAll('td');
-          if (cells[filter.columnIdx]) {
-            const cellText = cells[filter.columnIdx].textContent.toLowerCase().trim();
+          if (cells[filter.colIdx]) {
+            const cellText = cells[filter.colIdx].textContent.toLowerCase().trim();
             if (filter.exact) {
-              if (cellText !== expectedVal) return false;
+              if (cellText !== expected) return false;
             } else {
-              if (!cellText.includes(expectedVal)) return false;
+              if (!cellText.includes(expected)) return false;
             }
           }
         }
@@ -102,38 +118,44 @@ class VGHTablePaginator {
     this.render();
   }
 
+  applyPageSlice() {
+    const total = this.filteredRows.length;
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+
+    // Ocultar todas las filas primero con máxima prioridad
+    this.allRows.forEach(row => {
+      row.style.setProperty('display', 'none', 'important');
+    });
+
+    // Mostrar únicamente las 50 filas de la página actual
+    for (let i = startIndex; i < endIndex && i < total; i++) {
+      if (this.filteredRows[i]) {
+        this.filteredRows[i].style.setProperty('display', 'table-row', 'important');
+      }
+    }
+  }
+
   render() {
-    const totalRecords = this.filteredRows.length;
-    const totalPages = Math.ceil(totalRecords / this.pageSize) || 1;
+    const total = this.filteredRows.length;
+    const totalPages = Math.ceil(total / this.pageSize) || 1;
 
     if (this.currentPage > totalPages) {
       this.currentPage = totalPages;
     }
 
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    const endIndex = Math.min(startIndex + this.pageSize, totalRecords);
+    // Aplicar visibilidad de las 50 filas
+    this.applyPageSlice();
 
-    // Ocultar todas las filas primero
-    this.allRows.forEach(row => {
-      row.style.display = 'none';
-    });
-
-    // Mostrar solo las filas de la página actual
-    for (let i = startIndex; i < endIndex; i++) {
-      if (this.filteredRows[i]) {
-        this.filteredRows[i].style.display = '';
-      }
-    }
-
-    // Gestionar mensaje de "sin resultados"
+    // Mensaje de sin resultados
     const table = document.querySelector(this.tableSelector);
     let emptyRow = table.querySelector('.no-data-row');
-    if (totalRecords === 0) {
+    if (total === 0) {
       if (!emptyRow) {
         emptyRow = document.createElement('tr');
         emptyRow.className = 'no-data-row';
-        const colCount = table.querySelectorAll('thead th').length || 7;
-        emptyRow.innerHTML = `<td colspan="${colCount}" class="text-center py-4 text-muted"><i class="fas fa-search me-2"></i>No se encontraron ${this.entityName} que coincidan con la búsqueda.</td>`;
+        const colCount = table.querySelectorAll('th').length || 8;
+        emptyRow.innerHTML = `<td colspan="${colCount}" class="text-center py-5 text-muted"><i class="fas fa-search me-2"></i>No se encontraron ${this.entityName} que coincidan con la búsqueda.</td>`;
         table.querySelector('tbody').appendChild(emptyRow);
       }
       emptyRow.style.display = '';
@@ -141,22 +163,24 @@ class VGHTablePaginator {
       emptyRow.style.display = 'none';
     }
 
-    // Actualizar Texto Informativo
-    const infoContainer = document.getElementById(this.infoContainerId);
-    if (infoContainer) {
-      if (totalRecords === 0) {
-        infoContainer.innerHTML = `Mostrando <strong>0</strong> ${this.entityName}`;
+    // Actualizar Texto de Información de Paginación
+    const infoEl = document.getElementById(this.infoId);
+    if (infoEl) {
+      if (total === 0) {
+        infoEl.innerHTML = `Mostrando <strong>0</strong> ${this.entityName}`;
       } else {
-        infoContainer.innerHTML = `Mostrando <strong>${startIndex + 1}</strong> a <strong>${endIndex}</strong> de <strong>${totalRecords}</strong> ${this.entityName}`;
+        const start = ((this.currentPage - 1) * this.pageSize) + 1;
+        const end = Math.min(this.currentPage * this.pageSize, total);
+        infoEl.innerHTML = `Mostrando <strong>${start}</strong> a <strong>${end}</strong> de <strong>${total}</strong> ${this.entityName}`;
       }
     }
 
     // Renderizar Botones de Paginación
-    this.renderPaginationButtons(totalPages);
+    this.renderButtons(totalPages);
   }
 
-  renderPaginationButtons(totalPages) {
-    const container = document.getElementById(this.paginationContainerId);
+  renderButtons(totalPages) {
+    const container = document.getElementById(this.paginationId);
     if (!container) return;
 
     if (totalPages <= 1) {
@@ -167,54 +191,54 @@ class VGHTablePaginator {
     let html = '';
 
     // Botón Anterior
-    const prevDisabled = this.currentPage === 1 ? 'disabled' : '';
-    html += `<li><button type="button" class="vgh-page-btn ${prevDisabled}" data-page="${this.currentPage - 1}" aria-label="Página anterior"><i class="fas fa-chevron-left"></i></button></li>`;
+    const prevDisabled = this.currentPage <= 1 ? 'vgh-pagination__btn--disabled' : '';
+    html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn ${prevDisabled}" data-page="${this.currentPage - 1}" aria-label="Página anterior"><i class="fas fa-chevron-left"></i></button></li>`;
 
-    // Lógica de páginas visibles con elipsis
-    const maxVisiblePages = 5;
+    // Ventana deslizante de números
+    const maxVisible = 5;
     let startPage = Math.max(1, this.currentPage - 2);
-    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
 
-    if (endPage - startPage < maxVisiblePages - 1) {
-      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    if (endPage - startPage < maxVisible - 1) {
+      startPage = Math.max(1, endPage - maxVisible + 1);
     }
 
     if (startPage > 1) {
-      html += `<li><button type="button" class="vgh-page-btn" data-page="1">1</button></li>`;
+      html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn" data-page="1">1</button></li>`;
       if (startPage > 2) {
-        html += `<li><span class="vgh-page-ellipsis">&hellip;</span></li>`;
+        html += `<li class="vgh-pagination__item"><span class="vgh-pagination__ellipsis">&hellip;</span></li>`;
       }
     }
 
     for (let p = startPage; p <= endPage; p++) {
-      const activeClass = p === this.currentPage ? 'active' : '';
-      html += `<li><button type="button" class="vgh-page-btn ${activeClass}" data-page="${p}">${p}</button></li>`;
+      const active = p === this.currentPage ? 'vgh-pagination__btn--active' : '';
+      html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn ${active}" data-page="${p}">${p}</button></li>`;
     }
 
     if (endPage < totalPages) {
       if (endPage < totalPages - 1) {
-        html += `<li><span class="vgh-page-ellipsis">&hellip;</span></li>`;
+        html += `<li class="vgh-pagination__item"><span class="vgh-pagination__ellipsis">&hellip;</span></li>`;
       }
-      html += `<li><button type="button" class="vgh-page-btn" data-page="${totalPages}">${totalPages}</button></li>`;
+      html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn" data-page="${totalPages}">${totalPages}</button></li>`;
     }
 
     // Botón Siguiente
-    const nextDisabled = this.currentPage === totalPages ? 'disabled' : '';
-    html += `<li><button type="button" class="vgh-page-btn ${nextDisabled}" data-page="${this.currentPage + 1}" aria-label="Página siguiente"><i class="fas fa-chevron-right"></i></button></li>`;
+    const nextDisabled = this.currentPage >= totalPages ? 'vgh-pagination__btn--disabled' : '';
+    html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn ${nextDisabled}" data-page="${this.currentPage + 1}" aria-label="Página siguiente"><i class="fas fa-chevron-right"></i></button></li>`;
 
     container.innerHTML = html;
 
-    // Conectar eventos de clic en botones de paginación
-    container.querySelectorAll('.vgh-page-btn').forEach(btn => {
+    // Vincular clics de botones
+    container.querySelectorAll('.vgh-pagination__btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         const page = parseInt(btn.getAttribute('data-page'), 10);
         if (page && page >= 1 && page <= totalPages && page !== this.currentPage) {
           this.currentPage = page;
           this.render();
-          const tableElem = document.querySelector(this.tableSelector);
-          if (tableElem) {
-            tableElem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          const table = document.querySelector(this.tableSelector);
+          if (table) {
+            table.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         }
       });
@@ -222,17 +246,108 @@ class VGHTablePaginator {
   }
 }
 
-// Exponer clase globalmente para uso en vistas
+// Exponer la clase e inicializador
 window.VGHTablePaginator = VGHTablePaginator;
+window.initVGHTablePagination = function (options) {
+  return new VGHTablePaginator(options);
+};
 
-// Auto-inicialización al cargar el DOM
-document.addEventListener('DOMContentLoaded', () => {
+/**
+ * Renderizador Universal de Paginación BEM para peticiones AJAX
+ */
+window.renderVGHPagination = function(options) {
+  const containerId = options.containerId || options.paginationId || 'paginacion';
+  const infoId = options.infoId || 'info';
+  const total = options.total || 0;
+  const currentPage = options.currentPage || options.page || 1;
+  const pageSize = options.pageSize || 50;
+  const entityName = options.entityName || 'registros';
+  const onPageChange = options.onPageChange || options.onChange;
+
+  const totalPages = Math.ceil(total / pageSize) || 1;
+  const page = Math.min(Math.max(1, currentPage), totalPages);
+
+  // Actualizar texto de información
+  const infoEl = document.getElementById(infoId);
+  if (infoEl) {
+    if (total === 0) {
+      infoEl.innerHTML = `Mostrando <strong>0</strong> ${entityName}`;
+    } else {
+      const start = ((page - 1) * pageSize) + 1;
+      const end = Math.min(page * pageSize, total);
+      infoEl.innerHTML = `Mostrando <strong>${start}</strong> a <strong>${end}</strong> de <strong>${total}</strong> ${entityName}`;
+    }
+  }
+
+  // Actualizar lista de botones
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  if (totalPages <= 1) {
+    container.innerHTML = '';
+    return;
+  }
+
+  let html = '';
+
+  // Botón Anterior
+  const prevDisabled = page <= 1 ? 'vgh-pagination__btn--disabled' : '';
+  html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn ${prevDisabled}" data-page="${page - 1}" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button></li>`;
+
+  // Ventana deslizante de números
+  const maxVisible = 5;
+  let startPage = Math.max(1, page - 2);
+  let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+  if (endPage - startPage < maxVisible - 1) {
+    startPage = Math.max(1, endPage - maxVisible + 1);
+  }
+
+  if (startPage > 1) {
+    html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn" data-page="1">1</button></li>`;
+    if (startPage > 2) {
+      html += `<li class="vgh-pagination__item"><span class="vgh-pagination__ellipsis">&hellip;</span></li>`;
+    }
+  }
+
+  for (let p = startPage; p <= endPage; p++) {
+    const active = p === page ? 'vgh-pagination__btn--active' : '';
+    html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn ${active}" data-page="${p}">${p}</button></li>`;
+  }
+
+  if (endPage < totalPages) {
+    if (endPage < totalPages - 1) {
+      html += `<li class="vgh-pagination__item"><span class="vgh-pagination__ellipsis">&hellip;</span></li>`;
+    }
+    html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn" data-page="${totalPages}">${totalPages}</button></li>`;
+  }
+
+  // Botón Siguiente
+  const nextDisabled = page >= totalPages ? 'vgh-pagination__btn--disabled' : '';
+  html += `<li class="vgh-pagination__item"><button type="button" class="vgh-pagination__btn ${nextDisabled}" data-page="${page + 1}" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button></li>`;
+
+  container.innerHTML = html;
+
+  container.querySelectorAll('.vgh-pagination__btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetPage = parseInt(btn.getAttribute('data-page'), 10);
+      if (targetPage && targetPage >= 1 && targetPage <= totalPages && targetPage !== page) {
+        if (typeof onPageChange === 'function') {
+          onPageChange(targetPage);
+        }
+      }
+    });
+  });
+};
+
+// Inicialización de Sidebar y Gráficos
+window.vghReady(() => {
   initSidebar();
   initCharts();
 });
 
 /**
- * Inicializa la barra lateral con soporte fluido para Escritorio y Móvil
+ * Control del Sidebar (Móvil y Escritorio)
  */
 function initSidebar() {
   const sidebar = document.getElementById('sidebar');
@@ -243,93 +358,94 @@ function initSidebar() {
 
   if (!sidebar) return;
 
-  // Restaurar estado previo guardado en Escritorio (> 992px)
+  // Restaurar estado guardado en escritorio (pantallas >= 1024px)
+  const isDesktop = window.innerWidth >= 1024;
   const isCollapsedSaved = localStorage.getItem('vgh_sidebar_collapsed') === 'true';
-  if (window.innerWidth > 992 && isCollapsedSaved) {
-    sidebar.classList.add('collapsed');
-    if (mainContent) mainContent.classList.add('expanded');
+
+  if (isDesktop && isCollapsedSaved) {
+    sidebar.classList.add('vgh-sidebar--collapsed');
+    if (mainContent) mainContent.classList.add('vgh-main--expanded');
   }
 
-  const toggleHandler = (e) => {
+  const toggleSidebar = (e) => {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
 
-    if (window.innerWidth <= 992) {
-      // Móvil: alternar drawer deslizante
-      const isOpen = sidebar.classList.toggle('mobile-open');
-      if (backdrop) backdrop.classList.toggle('active', isOpen);
+    if (window.innerWidth < 1024) {
+      // Móvil: Abrir o cerrar cajón deslizante
+      const isOpen = sidebar.classList.toggle('vgh-sidebar--open');
+      if (backdrop) backdrop.classList.toggle('vgh-backdrop--active', isOpen);
       document.body.style.overflow = isOpen ? 'hidden' : '';
     } else {
-      // Escritorio: alternar entre colapsado y expandido
-      const isCollapsed = sidebar.classList.toggle('collapsed');
-      if (mainContent) mainContent.classList.toggle('expanded', isCollapsed);
+      // Escritorio: Alternar modo colapsado (74px) y normal (260px)
+      const isCollapsed = sidebar.classList.toggle('vgh-sidebar--collapsed');
+      if (mainContent) mainContent.classList.toggle('vgh-main--expanded', isCollapsed);
       localStorage.setItem('vgh_sidebar_collapsed', isCollapsed ? 'true' : 'false');
     }
   };
 
   if (sidebarToggle) {
-    sidebarToggle.addEventListener('click', toggleHandler);
+    sidebarToggle.addEventListener('click', toggleSidebar);
   }
 
   if (sidebarToggleInside) {
-    sidebarToggleInside.addEventListener('click', toggleHandler);
+    sidebarToggleInside.addEventListener('click', toggleSidebar);
   }
 
-  // Clic en el logo del sidebar cuando está colapsado para re-expandir
-  const logoIcon = sidebar.querySelector('.logo-icon');
+  // Clic en el icono del logo para re-expandir cuando está colapsado
+  const logoIcon = sidebar.querySelector('.vgh-sidebar__logo-icon');
   if (logoIcon) {
     logoIcon.addEventListener('click', () => {
-      if (sidebar.classList.contains('collapsed')) {
-        toggleHandler();
+      if (sidebar.classList.contains('vgh-sidebar--collapsed')) {
+        toggleSidebar();
       }
     });
   }
 
-  // Clic en backdrop para cerrar drawer móvil
+  // Clic en el backdrop para cerrar en móvil
   if (backdrop) {
     backdrop.addEventListener('click', () => {
       closeMobileSidebar();
     });
   }
 
-  // Cerrar al pulsar Escape
+  // Tecla Escape para cerrar en móvil
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
+    if (e.key === 'Escape' && sidebar.classList.contains('vgh-sidebar--open')) {
       closeMobileSidebar();
     }
   });
 
-  // Ajustar layout al redimensionar ventana
+  // Reajuste al redimensionar pantalla
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 992) {
-      if (sidebar.classList.contains('mobile-open')) {
+    if (window.innerWidth >= 1024) {
+      if (sidebar.classList.contains('vgh-sidebar--open')) {
         closeMobileSidebar();
       }
       const isCollapsed = localStorage.getItem('vgh_sidebar_collapsed') === 'true';
-      sidebar.classList.toggle('collapsed', isCollapsed);
-      if (mainContent) mainContent.classList.toggle('expanded', isCollapsed);
+      sidebar.classList.toggle('vgh-sidebar--collapsed', isCollapsed);
+      if (mainContent) mainContent.classList.toggle('vgh-main--expanded', isCollapsed);
     } else {
-      sidebar.classList.remove('collapsed');
-      if (mainContent) mainContent.classList.remove('expanded');
+      sidebar.classList.remove('vgh-sidebar--collapsed');
+      if (mainContent) mainContent.classList.remove('vgh-main--expanded');
     }
   });
 
   function closeMobileSidebar() {
-    sidebar.classList.remove('mobile-open');
-    if (backdrop) backdrop.classList.remove('active');
+    sidebar.classList.remove('vgh-sidebar--open');
+    if (backdrop) backdrop.classList.remove('vgh-backdrop--active');
     document.body.style.overflow = '';
   }
 }
 
 /**
- * Inicializa los gráficos de Chart.js si los canvas existen en la página
+ * Gráficos del Dashboard (Chart.js)
  */
 function initCharts() {
   const dData = window.dashboardData || {};
 
-  // Gráfico 1: Labores por Período (Line Chart)
   const ctx1 = document.getElementById('laboresChart');
   if (ctx1 && typeof Chart !== 'undefined') {
     const labels1 = (dData.laboresLabels && dData.laboresLabels.length > 0)
@@ -346,13 +462,13 @@ function initCharts() {
         datasets: [{
           label: 'Labores Realizadas',
           data: data1,
-          borderColor: '#722F37',
-          backgroundColor: 'rgba(114, 47, 55, 0.12)',
+          borderColor: '#5C1D24',
+          backgroundColor: 'rgba(92, 29, 36, 0.08)',
           borderWidth: 3,
           fill: true,
           tension: 0.35,
-          pointBackgroundColor: '#722F37',
-          pointBorderColor: '#ffffff',
+          pointBackgroundColor: '#5C1D24',
+          pointBorderColor: '#FFFFFF',
           pointBorderWidth: 2,
           pointRadius: 5,
           pointHoverRadius: 7
@@ -364,7 +480,7 @@ function initCharts() {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#2D1B2E',
+            backgroundColor: '#2A0810',
             titleFont: { family: "'Playfair Display', serif", size: 13 },
             bodyFont: { family: "'Source Sans Pro', sans-serif", size: 12 },
             padding: 10,
@@ -386,7 +502,6 @@ function initCharts() {
     });
   }
 
-  // Gráfico 2: Distribución de Personal (Doughnut Chart)
   const ctx2 = document.getElementById('workersChart');
   if (ctx2 && typeof Chart !== 'undefined') {
     const labels2 = (dData.workersLabels && dData.workersLabels.length > 0)
@@ -403,14 +518,14 @@ function initCharts() {
         datasets: [{
           data: data2,
           backgroundColor: [
-            '#27AE60',
-            '#2980B9',
-            '#E67E22',
-            '#8E44AD',
-            '#C0392B'
+            '#2E7D32',
+            '#1565C0',
+            '#D97706',
+            '#5C1D24',
+            '#7E2833'
           ],
           borderWidth: 3,
-          borderColor: '#ffffff',
+          borderColor: '#FFFFFF',
           hoverOffset: 6
         }]
       },
@@ -428,7 +543,7 @@ function initCharts() {
             }
           },
           tooltip: {
-            backgroundColor: '#2D1B2E',
+            backgroundColor: '#2A0810',
             padding: 10,
             cornerRadius: 8
           }

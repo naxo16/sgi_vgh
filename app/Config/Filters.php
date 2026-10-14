@@ -58,7 +58,6 @@ class Filters extends BaseFilters
         'after' => [
             'pagecache',   // Web Page Caching
             'performance', // Performance Metrics
-            'toolbar',     // Debug Toolbar
         ],
     ];
 
@@ -80,6 +79,15 @@ class Filters extends BaseFilters
         'after' => [
             // 'honeypot',
             // 'secureheaders',
+            'toolbar' => [
+                'except' => [
+                    'api/*',
+                    '*/api/*',
+                    '*/listar',
+                    'personal/getRoles',
+                    'debug/*'
+                ]
+            ],
         ],
     ];
 
