@@ -1,3 +1,28 @@
+@font-face {
+  font-family: 'Nicholas';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Nicholas'),
+       local('Nicholas Regular'),
+       local('Nicholas-Regular'),
+       url('../fonts/Nicholas.woff2') format('woff2'),
+       url('../fonts/Nicholas.woff') format('woff'),
+       url('../fonts/Nicholas.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Nicholas';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Nicholas Bold'),
+       local('Nicholas-Bold'),
+       url('../fonts/Nicholas-Bold.woff2') format('woff2'),
+       url('../fonts/Nicholas-Bold.woff') format('woff'),
+       url('../fonts/Nicholas-Bold.ttf') format('truetype');
+}
+
 :root {
   --wine-primary: #722F37;
   --wine-secondary: #8B4A57;
@@ -8,6 +33,7 @@
   --cream: #FBF8F3;
   --deep-burgundy: #2D1B2E;
   --login-blue: #3498DB;
+  --font-serif: 'Nicholas', 'Playfair Display', Georgia, serif;
 }
 
 * {
@@ -202,7 +228,7 @@ body {
 }
 
 .brand-title {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-serif);
   font-size: 2.8rem;
   font-weight: 900;
   color: var(--wine-primary);

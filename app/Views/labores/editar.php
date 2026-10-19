@@ -38,8 +38,8 @@
                                     <?php if (!empty($personal)): ?>
                                         <?php foreach ($personal as $p): ?>
                                             <option value="<?= $p['id_personal'] ?>" 
-                                                    <?= (old('personal_id', $labor['personal_id']) == $p['id_personal']) ? 'selected' : '' ?>>
-                                                <?= sanitize_output($p['nombre_completo']) ?> - <?= sanitize_output($p['nombre_rol']) ?>
+                                                    <?= (old('personal_id', $labor['id_personal'] ?? $labor['personal_id'] ?? '') == $p['id_personal']) ? 'selected' : '' ?>>
+                                                <?= sanitize_output($p['nombre_completo']) ?> - <?= sanitize_output($p['nombre_rol'] ?? 'Sin rol') ?>
                                             </option>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
@@ -56,7 +56,7 @@
                                     <?php if (!empty($sectores)): ?>
                                         <?php foreach ($sectores as $sector): ?>
                                             <option value="<?= $sector['id_sector'] ?>" 
-                                                    <?= (old('sector_id', $labor['sector_id']) == $sector['id_sector']) ? 'selected' : '' ?>>
+                                                    <?= (old('sector_id', $labor['id_sector'] ?? $labor['sector_id'] ?? '') == $sector['id_sector']) ? 'selected' : '' ?>>
                                                 <?= sanitize_output($sector['nombre_sector']) ?>
                                                 <?php if (!empty($sector['ubicacion'])): ?>
                                                     - <?= sanitize_output($sector['ubicacion']) ?>

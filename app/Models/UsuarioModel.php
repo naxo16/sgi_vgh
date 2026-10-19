@@ -28,11 +28,11 @@ class UsuarioModel extends Model
 
     // Validation
     protected $validationRules = [
-        'username' => 'required|max_length[50]|is_unique[usuarios.username]|alpha_numeric_punct',
-        'password' => 'required|min_length[8]|max_length[255]',
-        'email' => 'permit_empty|max_length[100]|valid_email|is_unique[usuarios.email]',
-        'is_active' => 'permit_empty|in_list[0,1]',
-        'rol_id' => 'required|integer|is_not_unique[roles.id_rol]',
+        'username'    => 'required|max_length[50]|is_unique[usuarios.username,id_usuario,{id_usuario}]|alpha_numeric_punct',
+        'password'    => 'required|min_length[8]|max_length[255]',
+        'email'       => 'permit_empty|max_length[100]|valid_email|is_unique[usuarios.email,id_usuario,{id_usuario}]',
+        'is_active'   => 'permit_empty|in_list[0,1,true,false,t,f]',
+        'rol_id'      => 'required|integer|is_not_unique[roles.id_rol]',
         'personal_id' => 'permit_empty|integer|is_not_unique[personal.id_personal]'
     ];
 
@@ -82,7 +82,7 @@ class UsuarioModel extends Model
     protected $afterDelete = [];
 
     /**
-     * Sanitiza los datos de entrada
+     * Sanitiza los datos de entrada y normaliza booleans para PostgreSQL
      */
     protected function sanitizeInput(array $data)
     {
@@ -92,6 +92,17 @@ class UsuarioModel extends Model
             }
             if (isset($data['data']['email'])) {
                 $data['data']['email'] = trim(strip_tags($data['data']['email']));
+            }
+            if (isset($data['data']['activo']) && !isset($data['data']['is_active'])) {
+                $data['data']['is_active'] = $data['data']['activo'];
+                unset($data['data']['activo']);
+            }
+            if (isset($data['data']['is_active'])) {
+                $data['data']['is_active'] = filter_var($data['data']['is_active'], FILTER_VALIDATE_BOOLEAN);
+            }
+            if (isset($data['data']['id_personal']) && !isset($data['data']['personal_id'])) {
+                $data['data']['personal_id'] = $data['data']['id_personal'];
+                unset($data['data']['id_personal']);
             }
         }
         return $data;
@@ -123,39 +134,45 @@ class UsuarioModel extends Model
     }
 
     /**
-     * Sanitiza la salida de datos (nunca mostrar contraseñas)
+     * Sanitiza la salida de datos (nunca mostrar contraseñas) y normaliza campos
      */
     protected function sanitizeOutput(array $data)
     {
         if (isset($data['data'])) {
             if (is_array($data['data'])) {
-                foreach ($data['data'] as &$row) {
-                    if (is_array($row)) {
-                        // Nunca mostrar la contraseña
-                        unset($row['password']);
-                        
-                        if (isset($row['username'])) {
-                            $row['username'] = esc($row['username']);
-                        }
-                        if (isset($row['email'])) {
-                            $row['email'] = esc($row['email']);
+                if (isset($data['singleton']) && $data['singleton'] === true) {
+                    $data['data'] = $this->normalizeUsuarioRow($data['data']);
+                } else {
+                    foreach ($data['data'] as &$row) {
+                        if (is_array($row)) {
+                            $row = $this->normalizeUsuarioRow($row);
                         }
                     }
                 }
             }
-        } else {
-            // Manejar datos directos (no anidados en 'data')
-            if (is_array($data) && isset($data['password'])) {
-                unset($data['password']);
-            }
-            if (isset($data['username'])) {
-                $data['username'] = esc($data['username']);
-            }
-            if (isset($data['email'])) {
-                $data['email'] = esc($data['email']);
-            }
+        } elseif (is_array($data)) {
+            $data = $this->normalizeUsuarioRow($data);
         }
         return $data;
+    }
+
+    private function normalizeUsuarioRow(array $row): array
+    {
+        unset($row['password']);
+        if (isset($row['username'])) {
+            $row['username'] = esc($row['username']);
+        }
+        if (isset($row['email'])) {
+            $row['email'] = esc($row['email']);
+        }
+        if (isset($row['is_active'])) {
+            $row['is_active'] = filter_var($row['is_active'], FILTER_VALIDATE_BOOLEAN);
+            $row['activo'] = $row['is_active'] ? 1 : 0;
+        }
+        if (isset($row['personal_id']) && !isset($row['id_personal'])) {
+            $row['id_personal'] = $row['personal_id'];
+        }
+        return $row;
     }
 
     /**

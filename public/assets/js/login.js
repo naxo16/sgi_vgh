@@ -46,13 +46,21 @@ loginForm.addEventListener('submit', function(e) {
   // Mostrar estado de carga
   loginBtn.classList.add('loading');
   
+  // Obtener token CSRF
+  const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+  const csrfInput = document.querySelector('input[name="csrf_test_name"]');
+  const csrfInputValue = csrfInput ? csrfInput.value : csrfToken;
+
   // Enviar datos al servidor usando fetch
-  fetch('/vgh_sgi/authenticate', {
+  fetch(window.location.origin + '/vgh_sgi/authenticate', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
+      'X-Requested-With': 'XMLHttpRequest',
+      'X-CSRF-TOKEN': csrfInputValue
     },
-    body: `usuario=${encodeURIComponent(usuario)}&clave=${encodeURIComponent(clave)}`
+    body: `usuario=${encodeURIComponent(usuario)}&clave=${encodeURIComponent(clave)}&csrf_test_name=${encodeURIComponent(csrfInputValue)}`
   })
   .then(response => response.json())
   .then(data => {

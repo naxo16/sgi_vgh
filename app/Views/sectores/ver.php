@@ -39,8 +39,8 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold">Tipo de Sector:</label>
                             <p class="form-control-plaintext">
-                                <span class="badge bg-<?= getTipoBadgeColor($sector['tipo_sector']) ?> fs-6">
-                                    <?= getTipoLabel($sector['tipo_sector']) ?>
+                                <span class="badge bg-<?= getTipoBadgeColor($sector['tipo_sector'] ?? 'cultivo') ?> fs-6">
+                                    <?= getTipoLabel($sector['tipo_sector'] ?? 'cultivo') ?>
                                 </span>
                             </p>
                         </div>
@@ -49,7 +49,7 @@
                             <label class="form-label fw-bold">Área:</label>
                             <p class="form-control-plaintext">
                                 <span class="fw-bold text-success fs-5">
-                                    <?= number_format($sector['area_hectareas'], 2, ',', '.') ?> hectáreas
+                                    <?= number_format((float)($sector['area_hectareas'] ?? 0), 2, ',', '.') ?> hectáreas
                                 </span>
                             </p>
                         </div>
@@ -57,7 +57,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold">Estado:</label>
                             <p class="form-control-plaintext">
-                                <?php if ($sector['is_active']): ?>
+                                <?php if (!empty($sector['is_active'])): ?>
                                     <span class="badge bg-success fs-6">
                                         <i class="fas fa-check-circle me-1"></i>
                                         Activo
@@ -251,8 +251,8 @@
                                     <div class="col-md-3">
                                         <div class="text-center">
                                             <h5 class="text-info">
-                                                <?= $estadisticas['total_labores'] > 0 ? 
-                                                    number_format(($estadisticas['horas_trabajadas'] ?? 0) / $estadisticas['total_labores'], 1) : 0 ?>h
+                                                <?= (!empty($estadisticas['total_labores']) && $estadisticas['total_labores'] > 0) ? 
+                                                    number_format(($estadisticas['horas_trabajadas'] ?? 0) / $estadisticas['total_labores'], 1) : '0.0' ?>h
                                             </h5>
                                             <small class="text-muted">Promedio Horas/Labor</small>
                                         </div>
@@ -260,7 +260,8 @@
                                     <div class="col-md-3">
                                         <div class="text-center">
                                             <h5 class="text-warning">
-                                                <?= number_format(($estadisticas['horas_trabajadas'] ?? 0) / $sector['area_hectareas'], 1) ?>h/ha
+                                                <?= ((float)($sector['area_hectareas'] ?? 0) > 0) ? 
+                                                    number_format(($estadisticas['horas_trabajadas'] ?? 0) / (float)$sector['area_hectareas'], 1) : '0.0' ?>h/ha
                                             </h5>
                                             <small class="text-muted">Horas por Hectárea</small>
                                         </div>
@@ -268,7 +269,8 @@
                                     <div class="col-md-3">
                                         <div class="text-center">
                                             <h5 class="text-success">
-                                                $<?= number_format(($estadisticas['costo_insumos'] ?? 0) / $sector['area_hectareas'], 0, ',', '.') ?>
+                                                $<?= ((float)($sector['area_hectareas'] ?? 0) > 0) ? 
+                                                    number_format(($estadisticas['costo_insumos'] ?? 0) / (float)$sector['area_hectareas'], 0, ',', '.') : '0' ?>
                                             </h5>
                                             <small class="text-muted">Costo Insumos/ha</small>
                                         </div>
@@ -276,8 +278,8 @@
                                     <div class="col-md-3">
                                         <div class="text-center">
                                             <h5 class="text-primary">
-                                                <?= $sector['area_hectareas'] > 0 ? 
-                                                    number_format($estadisticas['total_labores'] / $sector['area_hectareas'], 1) : 0 ?>
+                                                <?= ((float)($sector['area_hectareas'] ?? 0) > 0) ? 
+                                                    number_format(($estadisticas['total_labores'] ?? 0) / (float)$sector['area_hectareas'], 1) : '0.0' ?>
                                             </h5>
                                             <small class="text-muted">Labores/ha</small>
                                         </div>
@@ -414,12 +416,12 @@ function imprimirSector() {
             <div class="section">
                 <div class="section-title">Información Básica</div>
                 <div class="info-row">
-                    <span><span class="info-label">Nombre:</span> <?= sanitize_output($sector['nombre_sector']) ?></span>
-                    <span><span class="info-label">Tipo:</span> <?= getTipoLabel($sector['tipo_sector']) ?></span>
+                    <span><span class="info-label">Nombre:</span> <?= sanitize_output($sector['nombre_sector'] ?? '') ?></span>
+                    <span><span class="info-label">Tipo:</span> <?= getTipoLabel($sector['tipo_sector'] ?? 'cultivo') ?></span>
                 </div>
                 <div class="info-row">
-                    <span><span class="info-label">Área:</span> <?= number_format($sector['area_hectareas'], 2, ',', '.') ?> ha</span>
-                    <span><span class="info-label">Estado:</span> <?= $sector['is_active'] ? 'Activo' : 'Inactivo' ?></span>
+                    <span><span class="info-label">Área:</span> <?= number_format((float)($sector['area_hectareas'] ?? 0), 2, ',', '.') ?> ha</span>
+                    <span><span class="info-label">Estado:</span> <?= !empty($sector['is_active']) ? 'Activo' : 'Inactivo' ?></span>
                 </div>
                 <?php if (!empty($sector['ubicacion'])): ?>
                 <div class="info-row">
@@ -447,11 +449,11 @@ function imprimirSector() {
                         <p>Horas Trabajadas</p>
                     </div>
                     <div class="stat-item">
-                        <h3>$<?= number_format($estadisticas['costo_insumos'] ?? 0, 0, ',', '.') ?></h3>
+                        <h3>$<?= number_format((float)($estadisticas['costo_insumos'] ?? 0), 0, ',', '.') ?></h3>
                         <p>Costo Insumos</p>
                     </div>
                     <div class="stat-item">
-                        <h3><?= number_format(($estadisticas['horas_trabajadas'] ?? 0) / $sector['area_hectareas'], 1) ?>h/ha</h3>
+                        <h3><?= ((float)($sector['area_hectareas'] ?? 0) > 0) ? number_format(($estadisticas['horas_trabajadas'] ?? 0) / (float)$sector['area_hectareas'], 1) : '0.0' ?>h/ha</h3>
                         <p>Horas por Hectárea</p>
                     </div>
                 </div>

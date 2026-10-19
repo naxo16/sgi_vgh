@@ -116,7 +116,7 @@ class Home extends BaseController
     {
         try {
             // Verificar que sea una petición POST
-            if (strtolower($this->request->getMethod()) !== 'post') {
+            if (strtoupper($this->request->getMethod()) !== 'POST') {
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => 'Método no permitido'

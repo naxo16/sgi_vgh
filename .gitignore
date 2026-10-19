@@ -294,3 +294,9 @@ local_settings.php
 real_data/
 production_backup/
 client_data/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

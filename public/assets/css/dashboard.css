@@ -1,5 +1,35 @@
 /**
  * ==============================================================================
+ * INDEXACIÓN TIPOGRAFÍA NICHOLAS (SERIF VITIVINÍCOLA INSTITUCIONAL)
+ * ==============================================================================
+ */
+@font-face {
+  font-family: 'Nicholas';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Nicholas'),
+       local('Nicholas Regular'),
+       local('Nicholas-Regular'),
+       url('../fonts/Nicholas.woff2') format('woff2'),
+       url('../fonts/Nicholas.woff') format('woff'),
+       url('../fonts/Nicholas.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Nicholas';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Nicholas Bold'),
+       local('Nicholas-Bold'),
+       url('../fonts/Nicholas-Bold.woff2') format('woff2'),
+       url('../fonts/Nicholas-Bold.woff') format('woff'),
+       url('../fonts/Nicholas-Bold.ttf') format('truetype');
+}
+
+/**
+ * ==============================================================================
  * SISTEMA DE DISEÑO NATIVO BEM - VIÑA GRAN HIDALGO (VGH SGI)
  * Arquitectura CSS3 Pura - Metodología BEM - Responsividad Mobile-First
  * ==============================================================================
@@ -51,7 +81,7 @@
   --vgh-text-white: #FFFFFF;
 
   /* Tipografías */
-  --vgh-font-serif: 'Playfair Display', Georgia, serif;
+  --vgh-font-serif: 'Nicholas', 'Playfair Display', Georgia, 'Times New Roman', serif;
   --vgh-font-sans: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Dimensiones y Layout */
@@ -76,17 +106,18 @@
 }
 
 /* ==============================================================================
-   2. RESET Y ESTILOS BASE
+   2. RESET Y ESTILOS BASE (62.5% ROOT - 1 REM = 10PX)
    ============================================================================== */
-*, *::before, *::after {
+html {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+  font-size: 62.5%; /* 1 rem = 10px */
+  scroll-behavior: smooth;
 }
 
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
+*, *:before, *:after {
+  box-sizing: inherit;
+  margin: 0;
+  padding: 0;
 }
 
 body {
@@ -94,10 +125,12 @@ body {
   background-color: var(--vgh-bg-body);
   color: var(--vgh-text-main);
   line-height: 1.5;
-  font-size: 0.95rem;
+  font-size: 1.52rem;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   overflow-x: hidden;
+  max-width: 100vw;
+  width: 100%;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -170,7 +203,7 @@ button, input, select, textarea {
 
 /* Header del Sidebar */
 .vgh-sidebar__header {
-  padding: 1.25rem 1.2rem;
+  padding: 2rem 1.92rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -181,12 +214,12 @@ button, input, select, textarea {
 .vgh-sidebar__brand {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 1.36rem;
   overflow: hidden;
 }
 
 .vgh-sidebar__logo-icon {
-  font-size: 1.85rem;
+  font-size: 2.96rem;
   color: var(--vgh-gold-primary);
   flex-shrink: 0;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
@@ -201,7 +234,7 @@ button, input, select, textarea {
 
 .vgh-sidebar__title {
   font-family: var(--vgh-font-serif);
-  font-size: 1.25rem;
+  font-size: 2rem;
   font-weight: 700;
   color: #FFFFFF;
   margin: 0;
@@ -209,7 +242,7 @@ button, input, select, textarea {
 }
 
 .vgh-sidebar__subtitle {
-  font-size: 0.75rem;
+  font-size: 1.2rem;
   color: rgba(255, 255, 255, 0.7);
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -245,17 +278,17 @@ button, input, select, textarea {
 
 /* Navegación del Sidebar */
 .vgh-sidebar__nav {
-  padding: 1.25rem 0.75rem;
+  padding: 2rem 1.2rem;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.56rem;
 }
 
 .vgh-sidebar__link {
   display: flex;
   align-items: center;
-  padding: 0.85rem 1rem;
+  padding: 1.36rem 1.6rem;
   color: rgba(255, 255, 255, 0.85);
   font-weight: 600;
   border-radius: var(--vgh-radius-md);
@@ -265,10 +298,10 @@ button, input, select, textarea {
 }
 
 .vgh-sidebar__link-icon {
-  font-size: 1.2rem;
+  font-size: 1.92rem;
   width: 24px;
   text-align: center;
-  margin-right: 0.9rem;
+  margin-right: 1.44rem;
   color: var(--vgh-gold-primary);
   flex-shrink: 0;
   transition: var(--vgh-transition);
@@ -303,15 +336,15 @@ button, input, select, textarea {
 }
 
 .vgh-sidebar__footer {
-  padding: 1rem 1.25rem;
+  padding: 1.6rem 2rem;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .vgh-sidebar__status {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.78rem;
+  gap: 0.8rem;
+  font-size: 1.25rem;
   color: rgba(255, 255, 255, 0.7);
 }
 
@@ -323,14 +356,18 @@ button, input, select, textarea {
   box-shadow: 0 0 8px #27AE60;
 }
 
-/* Contenedor Principal (Mobile First) */
+/* Contenedor Principal (Mobile First: < 768px) */
 .vgh-main {
   margin-left: 0;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 /* Topbar Superior */
@@ -345,13 +382,13 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1rem;
+  padding: 0 1.6rem;
 }
 
 .vgh-topbar__left {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 1.36rem;
 }
 
 /* Botón Hamburguesa Superior Redondo */
@@ -365,7 +402,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.15rem;
+  font-size: 1.84rem;
   cursor: pointer;
   transition: var(--vgh-transition);
   box-shadow: var(--vgh-shadow-sm);
@@ -386,14 +423,14 @@ button, input, select, textarea {
 
 .vgh-topbar__title {
   font-family: var(--vgh-font-serif);
-  font-size: 1.35rem;
+  font-size: 2.16rem;
   font-weight: 700;
   color: var(--vgh-wine-primary);
   margin: 0;
 }
 
 .vgh-topbar__subtitle {
-  font-size: 0.8rem;
+  font-size: 1.28rem;
   color: var(--vgh-text-muted);
   display: none;
 }
@@ -401,13 +438,13 @@ button, input, select, textarea {
 .vgh-topbar__right {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 1.36rem;
 }
 
 .vgh-topbar__user {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 1.04rem;
 }
 
 .vgh-topbar__avatar {
@@ -419,7 +456,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
+  font-size: 1.6rem;
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(92, 29, 36, 0.25);
 }
@@ -430,13 +467,13 @@ button, input, select, textarea {
 }
 
 .vgh-topbar__user-name {
-  font-size: 0.88rem;
+  font-size: 1.41rem;
   font-weight: 700;
   color: var(--vgh-text-main);
 }
 
 .vgh-topbar__user-role {
-  font-size: 0.72rem;
+  font-size: 1.15rem;
   color: var(--vgh-wine-light);
   text-transform: uppercase;
   font-weight: 600;
@@ -446,12 +483,12 @@ button, input, select, textarea {
   background: var(--vgh-red-primary);
   color: #FFFFFF;
   border-radius: var(--vgh-radius-sm);
-  padding: 0.45rem 0.8rem;
-  font-size: 0.85rem;
+  padding: 0.72rem 1.28rem;
+  font-size: 1.36rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.64rem;
   transition: var(--vgh-transition);
 }
 
@@ -468,19 +505,19 @@ button, input, select, textarea {
 /* Área de Contenido Principal */
 .vgh-content {
   flex: 1;
-  padding: 1rem;
+  padding: 1.6rem;
 }
 
 /* Footer Institucional */
 .vgh-footer {
   background: #FFFFFF;
   border-top: 1px solid var(--vgh-border-color);
-  padding: 1rem;
-  font-size: 0.85rem;
+  padding: 1.6rem;
+  font-size: 1.36rem;
   color: var(--vgh-text-muted);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.8rem;
   align-items: center;
   text-align: center;
 }
@@ -495,7 +532,7 @@ button, input, select, textarea {
   border-radius: var(--vgh-radius-lg);
   border: 1px solid var(--vgh-border-color);
   box-shadow: var(--vgh-shadow-md);
-  margin-bottom: 1.5rem;
+  margin-bottom: 2.4rem;
   overflow: hidden;
   transition: box-shadow var(--vgh-transition);
 }
@@ -505,23 +542,23 @@ button, input, select, textarea {
 }
 
 .vgh-card__header {
-  padding: 1.25rem 1.5rem;
+  padding: 2rem 2.4rem;
   background: #FFFFFF;
   border-bottom: 1px solid var(--vgh-border-light);
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 1.36rem;
 }
 
 .vgh-card__title {
   font-family: var(--vgh-font-serif);
-  font-size: 1.35rem;
+  font-size: 2.16rem;
   font-weight: 700;
   color: var(--vgh-wine-primary);
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 1.04rem;
 }
 
 .vgh-card__title i {
@@ -529,25 +566,25 @@ button, input, select, textarea {
 }
 
 .vgh-card__body {
-  padding: 1.25rem;
+  padding: 2rem;
 }
 
 /* Grilla de Métricas y KPIs (.vgh-stats) */
 .vgh-stats {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: 1.6rem;
+  margin-bottom: 2.4rem;
 }
 
 .vgh-stat {
   background: #FFFFFF;
   border-radius: var(--vgh-radius-md);
   border: 1px solid var(--vgh-border-color);
-  padding: 1.25rem;
+  padding: 2rem;
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 1.76rem;
   box-shadow: var(--vgh-shadow-sm);
   position: relative;
   overflow: hidden;
@@ -581,7 +618,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
+  font-size: 2.16rem;
   color: #FFFFFF;
   flex-shrink: 0;
 }
@@ -599,15 +636,15 @@ button, input, select, textarea {
 
 .vgh-stat__value {
   font-family: var(--vgh-font-serif);
-  font-size: 1.65rem;
+  font-size: 2.64rem;
   font-weight: 700;
   color: var(--vgh-text-main);
   line-height: 1.1;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.32rem;
 }
 
 .vgh-stat__label {
-  font-size: 0.8rem;
+  font-size: 1.28rem;
   color: var(--vgh-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -615,13 +652,13 @@ button, input, select, textarea {
 }
 
 .vgh-stat__note {
-  font-size: 0.76rem;
+  font-size: 1.22rem;
   color: var(--vgh-green-primary);
   font-weight: 600;
-  margin-top: 0.25rem;
+  margin-top: 0.4rem;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.56rem;
 }
 
 /* Filtros y Búsqueda (.vgh-filters) */
@@ -629,28 +666,28 @@ button, input, select, textarea {
   background: rgba(92, 29, 36, 0.02);
   border: 1px solid rgba(92, 29, 36, 0.08);
   border-radius: var(--vgh-radius-md);
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: 2rem;
+  margin-bottom: 2.4rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.6rem;
 }
 
 .vgh-filters__row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
+  gap: 1.6rem;
 }
 
 .vgh-filters__field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.56rem;
   width: 100%;
 }
 
 .vgh-filters__label {
-  font-size: 0.8rem;
+  font-size: 1.28rem;
   font-weight: 700;
   color: var(--vgh-text-muted);
   text-transform: uppercase;
@@ -666,35 +703,35 @@ button, input, select, textarea {
 
 .vgh-filters__icon {
   position: absolute;
-  left: 1rem;
+  left: 1.6rem;
   color: var(--vgh-text-muted);
   pointer-events: none;
-  font-size: 0.95rem;
+  font-size: 1.52rem;
 }
 
 .vgh-filters__input {
   width: 100%;
-  padding: 0.65rem 1rem 0.65rem 2.6rem;
+  padding: 1.04rem 1.6rem 1.04rem 4.16rem;
   border: 1px solid var(--vgh-border-color);
   border-radius: var(--vgh-radius-sm);
   font-family: var(--vgh-font-sans);
-  font-size: 0.92rem;
+  font-size: 1.47rem;
   color: var(--vgh-text-main);
   background: #FFFFFF;
   transition: var(--vgh-transition);
 }
 
 .vgh-filters__input--no-icon {
-  padding-left: 1rem;
+  padding-left: 1.6rem;
 }
 
 .vgh-filters__select {
   width: 100%;
-  padding: 0.65rem 2rem 0.65rem 1rem;
+  padding: 1.04rem 3.2rem 1.04rem 1.6rem;
   border: 1px solid var(--vgh-border-color);
   border-radius: var(--vgh-radius-sm);
   font-family: var(--vgh-font-sans);
-  font-size: 0.92rem;
+  font-size: 1.47rem;
   color: var(--vgh-text-main);
   background-color: #FFFFFF;
   cursor: pointer;
@@ -713,10 +750,10 @@ button, input, select, textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.25rem;
+  gap: 0.8rem;
+  padding: 1.04rem 2rem;
   font-family: var(--vgh-font-sans);
-  font-size: 0.92rem;
+  font-size: 1.47rem;
   font-weight: 600;
   border-radius: var(--vgh-radius-sm);
   border: 1px solid transparent;
@@ -790,7 +827,7 @@ button, input, select, textarea {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.92rem;
+  font-size: 1.47rem;
   min-width: 640px;
 }
 
@@ -799,17 +836,17 @@ button, input, select, textarea {
   color: #FFFFFF;
   font-family: var(--vgh-font-serif);
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: 1.28rem;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  padding: 1rem 1.1rem;
+  padding: 1.6rem 1.76rem;
   border: none;
   white-space: nowrap;
 }
 
 .vgh-table__th i {
   color: var(--vgh-gold-primary);
-  margin-right: 0.35rem;
+  margin-right: 0.56rem;
 }
 
 .vgh-table__row {
@@ -826,7 +863,7 @@ button, input, select, textarea {
 }
 
 .vgh-table__td {
-  padding: 0.95rem 1.1rem;
+  padding: 1.52rem 1.76rem;
   vertical-align: middle;
   color: var(--vgh-text-main);
 }
@@ -841,7 +878,7 @@ button, input, select, textarea {
 .vgh-actions {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.72rem;
 }
 
 .vgh-action-btn {
@@ -851,7 +888,7 @@ button, input, select, textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
+  font-size: 1.36rem;
   border: 1px solid transparent;
   cursor: pointer;
   transition: var(--vgh-transition);
@@ -911,10 +948,10 @@ button, input, select, textarea {
 .vgh-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.75rem;
+  gap: 0.56rem;
+  padding: 0.48rem 1.2rem;
   border-radius: var(--vgh-radius-pill);
-  font-size: 0.78rem;
+  font-size: 1.25rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -961,14 +998,14 @@ button, input, select, textarea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
+  gap: 1.6rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
   border-top: 1px solid var(--vgh-border-color);
 }
 
 .vgh-pagination__info {
-  font-size: 0.9rem;
+  font-size: 1.44rem;
   color: var(--vgh-text-muted);
   font-weight: 500;
   text-align: center;
@@ -982,7 +1019,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   list-style: none;
-  gap: 0.4rem;
+  gap: 0.64rem;
   margin: 0;
   padding: 0;
   flex-wrap: wrap;
@@ -996,12 +1033,12 @@ button, input, select, textarea {
 .vgh-pagination__btn {
   min-width: 38px;
   height: 38px;
-  padding: 0 0.6rem;
+  padding: 0 0.96rem;
   border-radius: var(--vgh-radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 1.44rem;
   font-weight: 600;
   color: var(--vgh-text-main);
   background: #FFFFFF;
@@ -1034,21 +1071,21 @@ button, input, select, textarea {
 }
 
 .vgh-pagination__ellipsis {
-  padding: 0 0.4rem;
+  padding: 0 0.64rem;
   color: var(--vgh-text-muted);
   font-weight: 700;
 }
 
 /* Alertas del Sistema (.vgh-alert) */
 .vgh-alert {
-  padding: 1rem 1.25rem;
+  padding: 1.6rem 2rem;
   border-radius: var(--vgh-radius-md);
-  margin-bottom: 1.25rem;
+  margin-bottom: 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   box-shadow: var(--vgh-shadow-sm);
-  font-size: 0.92rem;
+  font-size: 1.47rem;
 }
 
 .vgh-alert--success, .alert-success {
@@ -1066,11 +1103,11 @@ button, input, select, textarea {
 .vgh-alert__close, .btn-close {
   background: transparent;
   border: none;
-  font-size: 1.15rem;
+  font-size: 1.84rem;
   color: inherit;
   opacity: 0.6;
   cursor: pointer;
-  padding: 0.25rem;
+  padding: 0.4rem;
   transition: opacity 0.2s ease;
 }
 
@@ -1082,10 +1119,10 @@ button, input, select, textarea {
 .vgh-breadcrumb, .custom-breadcrumb {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.8rem;
   list-style: none;
-  margin-bottom: 1.25rem;
-  font-size: 0.85rem;
+  margin-bottom: 2rem;
+  font-size: 1.36rem;
   color: var(--vgh-text-muted);
   flex-wrap: wrap;
 }
@@ -1093,13 +1130,13 @@ button, input, select, textarea {
 .vgh-breadcrumb__item, .breadcrumb-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.8rem;
 }
 
 .vgh-breadcrumb__item::after, .breadcrumb-item + .breadcrumb-item::before {
   content: "/";
   color: var(--vgh-text-light);
-  padding: 0 0.25rem;
+  padding: 0 0.4rem;
 }
 
 .vgh-breadcrumb__link, .breadcrumb-item a {
@@ -1116,27 +1153,27 @@ button, input, select, textarea {
 .vgh-charts {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
-  margin-bottom: 1.75rem;
+  gap: 2.4rem;
+  margin-bottom: 2.8rem;
 }
 
 .vgh-chart-card {
   background: #FFFFFF;
   border-radius: var(--vgh-radius-lg);
-  padding: 1.5rem;
+  padding: 2.4rem;
   border: 1px solid var(--vgh-border-color);
   box-shadow: var(--vgh-shadow-md);
 }
 
 .vgh-chart-card__title {
   font-family: var(--vgh-font-serif);
-  font-size: 1.15rem;
+  font-size: 1.84rem;
   font-weight: 700;
   color: var(--vgh-wine-primary);
-  margin-bottom: 1.25rem;
+  margin-bottom: 2rem;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.96rem;
 }
 
 .vgh-chart-card__title i {
@@ -1153,21 +1190,21 @@ button, input, select, textarea {
 .vgh-activity {
   background: #FFFFFF;
   border-radius: var(--vgh-radius-lg);
-  padding: 1.5rem;
+  padding: 2.4rem;
   border: 1px solid var(--vgh-border-color);
   box-shadow: var(--vgh-shadow-md);
-  margin-bottom: 1.75rem;
+  margin-bottom: 2.8rem;
 }
 
 .vgh-activity__title {
   font-family: var(--vgh-font-serif);
-  font-size: 1.2rem;
+  font-size: 1.92rem;
   font-weight: 700;
   color: var(--vgh-wine-primary);
-  margin-bottom: 1.25rem;
+  margin-bottom: 2rem;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.96rem;
 }
 
 .vgh-activity__title i {
@@ -1182,8 +1219,8 @@ button, input, select, textarea {
 .vgh-activity__item {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 0;
+  gap: 1.6rem;
+  padding: 1.36rem 0;
   border-bottom: 1px solid var(--vgh-border-light);
 }
 
@@ -1200,7 +1237,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.15rem;
+  font-size: 1.84rem;
   flex-shrink: 0;
 }
 
@@ -1211,14 +1248,14 @@ button, input, select, textarea {
 }
 
 .vgh-activity__headline {
-  font-size: 0.95rem;
+  font-size: 1.52rem;
   font-weight: 600;
   color: var(--vgh-text-main);
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.24rem;
 }
 
 .vgh-activity__meta {
-  font-size: 0.78rem;
+  font-size: 1.25rem;
   color: var(--vgh-text-muted);
 }
 
@@ -1226,14 +1263,14 @@ button, input, select, textarea {
 .vgh-modules {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.25rem;
+  gap: 2rem;
 }
 
 .vgh-module-card {
   background: #FFFFFF;
   border-radius: var(--vgh-radius-lg);
   border: 1px solid var(--vgh-border-color);
-  padding: 1.5rem;
+  padding: 2.4rem;
   box-shadow: var(--vgh-shadow-md);
   display: flex;
   flex-direction: column;
@@ -1251,8 +1288,8 @@ button, input, select, textarea {
 .vgh-module-card__header {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.85rem;
+  gap: 1.6rem;
+  margin-bottom: 1.36rem;
 }
 
 .vgh-module-card__icon {
@@ -1262,7 +1299,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
+  font-size: 2.16rem;
   color: #FFFFFF;
 }
 
@@ -1274,16 +1311,16 @@ button, input, select, textarea {
 
 .vgh-module-card__title {
   font-family: var(--vgh-font-serif);
-  font-size: 1.2rem;
+  font-size: 1.92rem;
   color: var(--vgh-wine-primary);
   margin: 0;
 }
 
 .vgh-module-card__desc {
-  font-size: 0.88rem;
+  font-size: 1.41rem;
   color: var(--vgh-text-muted);
   line-height: 1.45;
-  margin-bottom: 1rem;
+  margin-bottom: 1.6rem;
   flex: 1;
 }
 
@@ -1293,8 +1330,8 @@ button, input, select, textarea {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.82rem;
+  gap: 0.56rem;
+  font-size: 1.31rem;
   color: var(--vgh-text-muted);
 }
 
@@ -1302,7 +1339,7 @@ button, input, select, textarea {
   content: "•";
   color: var(--vgh-gold-primary);
   font-weight: bold;
-  font-size: 1.1rem;
+  font-size: 1.76rem;
   display: inline-block;
   width: 1em;
   margin-left: -1em;
@@ -1330,9 +1367,9 @@ button, input, select, textarea {
 .modal-dialog {
   position: relative;
   width: auto;
-  margin: 1.75rem auto;
+  margin: 2.8rem auto;
   max-width: 520px;
-  padding: 0 1rem;
+  padding: 0 1.6rem;
   pointer-events: none;
 }
 
@@ -1380,7 +1417,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.25rem 1.5rem;
+  padding: 2rem 2.4rem;
   border-bottom: 1px solid var(--vgh-border-light);
   background: #FFFFFF;
 }
@@ -1388,15 +1425,15 @@ button, input, select, textarea {
 .modal-body {
   position: relative;
   flex: 1 1 auto;
-  padding: 1.5rem;
+  padding: 2.4rem;
 }
 
 .modal-footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 1rem 1.5rem;
+  gap: 1.2rem;
+  padding: 1.6rem 2.4rem;
   border-top: 1px solid var(--vgh-border-light);
   background: #FAFAFA;
 }
@@ -1418,7 +1455,7 @@ button, input, select, textarea {
 }
 
 /* ==============================================================================
-   5. MEDIA QUERIES (RESPONSIVIDAD MOBILE-FIRST)
+   5. MEDIA QUERIES (RESPONSIVIDAD SIN DESBORDAMIENTO EN >= 768PX Y ESCRITORIO)
    ============================================================================== */
 
 /* Dispositivos Pequeños / Phablets (>= 640px) */
@@ -1452,7 +1489,7 @@ button, input, select, textarea {
 /* Tablets / Pantallas Medianas (>= 768px) */
 @media (min-width: 768px) {
   .vgh-topbar {
-    padding: 0 1.75rem;
+    padding: 0 2.8rem;
   }
 
   .vgh-topbar__subtitle {
@@ -1468,7 +1505,10 @@ button, input, select, textarea {
   }
 
   .vgh-content {
-    padding: 1.5rem;
+    padding: 2.4rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .vgh-filters__row, .vgh-filter-bar {
@@ -1480,6 +1520,79 @@ button, input, select, textarea {
   }
 }
 
+/* Modo Adaptable en Tablets (768px - 1023.98px) */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .vgh-sidebar {
+    transform: translateX(0);
+    width: var(--vgh-sidebar-collapsed-w);
+  }
+
+  .vgh-sidebar .vgh-sidebar__header {
+    padding: 2rem 0.8rem;
+    justify-content: center;
+  }
+
+  .vgh-sidebar .vgh-sidebar__brand-text,
+  .vgh-sidebar .vgh-sidebar__title,
+  .vgh-sidebar .vgh-sidebar__subtitle,
+  .vgh-sidebar .vgh-sidebar__text,
+  .vgh-sidebar .vgh-sidebar__footer,
+  .vgh-sidebar .vgh-sidebar__toggle {
+    display: none !important;
+  }
+
+  .vgh-sidebar .vgh-sidebar__brand {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .vgh-sidebar .vgh-sidebar__link {
+    justify-content: center;
+    padding: 1.36rem 0;
+  }
+
+  .vgh-sidebar .vgh-sidebar__link-icon {
+    margin-right: 0;
+    font-size: 2.16rem;
+  }
+
+  /* Main calcula exactamente el espacio libre sin desbordar el lado derecho */
+  .vgh-main {
+    margin-left: var(--vgh-sidebar-collapsed-w);
+    width: calc(100% - var(--vgh-sidebar-collapsed-w));
+    max-width: calc(100% - var(--vgh-sidebar-collapsed-w));
+  }
+
+  /* Expansión opcional en Tablet cuando se abre */
+  .vgh-sidebar.vgh-sidebar--open {
+    width: var(--vgh-sidebar-w) !important;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .vgh-sidebar.vgh-sidebar--open .vgh-sidebar__brand-text,
+  .vgh-sidebar.vgh-sidebar--open .vgh-sidebar__title,
+  .vgh-sidebar.vgh-sidebar--open .vgh-sidebar__subtitle,
+  .vgh-sidebar.vgh-sidebar--open .vgh-sidebar__text,
+  .vgh-sidebar.vgh-sidebar--open .vgh-sidebar__footer {
+    display: block !important;
+  }
+
+  .vgh-sidebar.vgh-sidebar--open .vgh-sidebar__link {
+    justify-content: flex-start !important;
+    padding: 1.36rem 1.6rem !important;
+  }
+
+  .vgh-sidebar.vgh-sidebar--open .vgh-sidebar__link-icon {
+    margin-right: 1.44rem !important;
+  }
+
+  .vgh-main--expanded {
+    margin-left: var(--vgh-sidebar-w);
+    width: calc(100% - var(--vgh-sidebar-w));
+    max-width: calc(100% - var(--vgh-sidebar-w));
+  }
+}
+
 /* Escritorio / Pantallas Grandes (>= 1024px) */
 @media (min-width: 1024px) {
   .vgh-sidebar {
@@ -1487,12 +1600,22 @@ button, input, select, textarea {
     width: var(--vgh-sidebar-w);
   }
 
+  .vgh-sidebar__toggle {
+    display: none !important;
+  }
+
+  /* Ancho matemático exacto: Anula cualquier desplazamiento hacia la derecha */
   .vgh-main {
     margin-left: var(--vgh-sidebar-w);
+    width: calc(100% - var(--vgh-sidebar-w));
+    max-width: calc(100% - var(--vgh-sidebar-w));
   }
 
   .vgh-content {
-    padding: 1.75rem;
+    padding: 2.8rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .vgh-stats, .kpi-grid, .vgh-stat-grid {
@@ -1513,7 +1636,7 @@ button, input, select, textarea {
   }
 
   .vgh-sidebar--collapsed .vgh-sidebar__header {
-    padding: 1.25rem 0.5rem;
+    padding: 2rem 0.8rem;
     justify-content: center;
   }
 
@@ -1533,16 +1656,18 @@ button, input, select, textarea {
 
   .vgh-sidebar--collapsed .vgh-sidebar__link {
     justify-content: center;
-    padding: 0.85rem 0;
+    padding: 1.36rem 0;
   }
 
   .vgh-sidebar--collapsed .vgh-sidebar__link-icon {
     margin-right: 0;
-    font-size: 1.35rem;
+    font-size: 2.16rem;
   }
 
   .vgh-main--expanded {
     margin-left: var(--vgh-sidebar-collapsed-w);
+    width: calc(100% - var(--vgh-sidebar-collapsed-w));
+    max-width: calc(100% - var(--vgh-sidebar-collapsed-w));
   }
 }
 
@@ -1552,18 +1677,18 @@ button, input, select, textarea {
 .kpi-grid, .vgh-stat-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: 1.6rem;
+  margin-bottom: 2.4rem;
 }
 
 .kpi-card, .vgh-stat-card {
   background: #FFFFFF;
   border-radius: var(--vgh-radius-md);
   border: 1px solid var(--vgh-border-color);
-  padding: 1.25rem;
+  padding: 2rem;
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 1.76rem;
   box-shadow: var(--vgh-shadow-sm);
   position: relative;
   overflow: hidden;
@@ -1597,7 +1722,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
+  font-size: 2.16rem;
   color: #FFFFFF;
   flex-shrink: 0;
 }
@@ -1610,15 +1735,15 @@ button, input, select, textarea {
 
 .kpi-value, .vgh-stat-val {
   font-family: var(--vgh-font-serif);
-  font-size: 1.65rem;
+  font-size: 2.64rem;
   font-weight: 700;
   color: var(--vgh-text-main);
   line-height: 1.1;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.32rem;
 }
 
 .kpi-label, .vgh-stat-lbl {
-  font-size: 0.8rem;
+  font-size: 1.28rem;
   color: var(--vgh-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -1626,12 +1751,12 @@ button, input, select, textarea {
 }
 
 .kpi-change {
-  font-size: 0.76rem;
+  font-size: 1.22rem;
   font-weight: 600;
-  margin-top: 0.25rem;
+  margin-top: 0.4rem;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.56rem;
 }
 
 .kpi-change.positive { color: var(--vgh-green-primary); }
@@ -1639,27 +1764,27 @@ button, input, select, textarea {
 .charts-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
-  margin-bottom: 1.75rem;
+  gap: 2.4rem;
+  margin-bottom: 2.8rem;
 }
 
 .chart-card {
   background: #FFFFFF;
   border-radius: var(--vgh-radius-lg);
-  padding: 1.5rem;
+  padding: 2.4rem;
   border: 1px solid var(--vgh-border-color);
   box-shadow: var(--vgh-shadow-md);
 }
 
 .chart-title {
   font-family: var(--vgh-font-serif);
-  font-size: 1.15rem;
+  font-size: 1.84rem;
   font-weight: 700;
   color: var(--vgh-wine-primary);
-  margin-bottom: 1.25rem;
+  margin-bottom: 2rem;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.96rem;
 }
 
 .chart-title i { color: var(--vgh-gold-primary); }
@@ -1673,17 +1798,17 @@ button, input, select, textarea {
 .activity-section {
   background: #FFFFFF;
   border-radius: var(--vgh-radius-lg);
-  padding: 1.5rem;
+  padding: 2.4rem;
   border: 1px solid var(--vgh-border-color);
   box-shadow: var(--vgh-shadow-md);
-  margin-bottom: 1.75rem;
+  margin-bottom: 2.8rem;
 }
 
 .activity-item {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 0;
+  gap: 1.6rem;
+  padding: 1.36rem 0;
   border-bottom: 1px solid var(--vgh-border-light);
 }
 
@@ -1698,7 +1823,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.15rem;
+  font-size: 1.84rem;
   flex-shrink: 0;
 }
 
@@ -1709,28 +1834,28 @@ button, input, select, textarea {
 }
 
 .activity-title {
-  font-size: 0.95rem;
+  font-size: 1.52rem;
   font-weight: 600;
   color: var(--vgh-text-main);
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.24rem;
 }
 
 .activity-time {
-  font-size: 0.78rem;
+  font-size: 1.25rem;
   color: var(--vgh-text-muted);
 }
 
 .modules-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.25rem;
+  gap: 2rem;
 }
 
 .module-card {
   background: #FFFFFF;
   border-radius: var(--vgh-radius-lg);
   border: 1px solid var(--vgh-border-color);
-  padding: 1.5rem;
+  padding: 2.4rem;
   box-shadow: var(--vgh-shadow-md);
   display: flex;
   flex-direction: column;
@@ -1748,8 +1873,8 @@ button, input, select, textarea {
 .module-header {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.85rem;
+  gap: 1.6rem;
+  margin-bottom: 1.36rem;
 }
 
 .module-icon {
@@ -1759,7 +1884,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
+  font-size: 2.16rem;
   color: #FFFFFF;
 }
 
@@ -1771,16 +1896,16 @@ button, input, select, textarea {
 
 .module-title {
   font-family: var(--vgh-font-serif);
-  font-size: 1.2rem;
+  font-size: 1.92rem;
   color: var(--vgh-wine-primary);
   margin: 0;
 }
 
 .module-description {
-  font-size: 0.88rem;
+  font-size: 1.41rem;
   color: var(--vgh-text-muted);
   line-height: 1.45;
-  margin-bottom: 1rem;
+  margin-bottom: 1.6rem;
   flex: 1;
 }
 
@@ -1790,8 +1915,8 @@ button, input, select, textarea {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.82rem;
+  gap: 0.56rem;
+  font-size: 1.31rem;
   color: var(--vgh-text-muted);
 }
 
@@ -1799,7 +1924,7 @@ button, input, select, textarea {
   content: "•";
   color: var(--vgh-gold-primary);
   font-weight: bold;
-  font-size: 1.1rem;
+  font-size: 1.76rem;
   display: inline-block;
   width: 1em;
   margin-left: -1em;
@@ -1809,38 +1934,38 @@ button, input, select, textarea {
 
 /* Aliases para Vistas y Controles */
 .vgh-card-header {
-  padding: 1.25rem 1.5rem;
+  padding: 2rem 2.4rem;
   background: #FFFFFF;
   border-bottom: 1px solid var(--vgh-border-light);
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 1.36rem;
 }
 .vgh-card-title {
   font-family: var(--vgh-font-serif);
-  font-size: 1.35rem;
+  font-size: 2.16rem;
   font-weight: 700;
   color: var(--vgh-wine-primary);
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 1.04rem;
 }
 .vgh-card-title i {
   color: var(--vgh-gold-primary);
 }
 .vgh-card-body {
-  padding: 1.25rem;
+  padding: 2rem;
 }
 .vgh-filter-bar {
   background: rgba(92, 29, 36, 0.02);
   border: 1px solid rgba(92, 29, 36, 0.08);
   border-radius: var(--vgh-radius-md);
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: 2rem;
+  margin-bottom: 2.4rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.6rem;
 }
 .vgh-input-group {
   position: relative;
@@ -1850,32 +1975,32 @@ button, input, select, textarea {
 }
 .vgh-input-group i {
   position: absolute;
-  left: 1rem;
+  left: 1.6rem;
   color: var(--vgh-text-muted);
   pointer-events: none;
-  font-size: 0.95rem;
+  font-size: 1.52rem;
 }
 .vgh-input {
   width: 100%;
-  padding: 0.65rem 1rem 0.65rem 2.6rem;
+  padding: 1.04rem 1.6rem 1.04rem 4.16rem;
   border: 1px solid var(--vgh-border-color);
   border-radius: var(--vgh-radius-sm);
   font-family: var(--vgh-font-sans);
-  font-size: 0.92rem;
+  font-size: 1.47rem;
   color: var(--vgh-text-main);
   background: #FFFFFF;
   transition: var(--vgh-transition);
 }
 .vgh-input.no-icon {
-  padding-left: 1rem;
+  padding-left: 1.6rem;
 }
 .vgh-select {
   width: 100%;
-  padding: 0.65rem 2rem 0.65rem 1rem;
+  padding: 1.04rem 3.2rem 1.04rem 1.6rem;
   border: 1px solid var(--vgh-border-color);
   border-radius: var(--vgh-radius-sm);
   font-family: var(--vgh-font-sans);
-  font-size: 0.92rem;
+  font-size: 1.47rem;
   color: var(--vgh-text-main);
   background-color: #FFFFFF;
   cursor: pointer;
@@ -1893,7 +2018,7 @@ button, input, select, textarea {
 .vgh-action-group {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.72rem;
 }
 .vgh-btn-primary {
   background: linear-gradient(135deg, var(--vgh-wine-primary) 0%, var(--vgh-wine-dark) 100%);
@@ -1914,13 +2039,13 @@ button, input, select, textarea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
+  gap: 1.6rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
   border-top: 1px solid var(--vgh-border-color);
 }
 .vgh-pagination-info {
-  font-size: 0.9rem;
+  font-size: 1.44rem;
   color: var(--vgh-text-muted);
   font-weight: 500;
   text-align: center;
@@ -1931,12 +2056,12 @@ button, input, select, textarea {
 .vgh-page-btn {
   min-width: 38px;
   height: 38px;
-  padding: 0 0.6rem;
+  padding: 0 0.96rem;
   border-radius: var(--vgh-radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 1.44rem;
   font-weight: 600;
   color: var(--vgh-text-main);
   background: #FFFFFF;
@@ -1965,7 +2090,7 @@ button, input, select, textarea {
   pointer-events: none;
 }
 .vgh-page-ellipsis {
-  padding: 0 0.4rem;
+  padding: 0 0.64rem;
   color: var(--vgh-text-muted);
   font-weight: 700;
 }

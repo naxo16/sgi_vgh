@@ -68,7 +68,7 @@
                             <label class="form-label fw-bold">Rol:</label>
                             <p class="form-control-plaintext">
                                 <span class="badge bg-info">
-                                    <?= sanitize_output($personal['nombre_rol']) ?>
+                                    <?= sanitize_output($personal['nombre_rol'] ?? 'Personal') ?>
                                 </span>
                             </p>
                         </div>
@@ -77,7 +77,7 @@
                             <label class="form-label fw-bold">Tipo de Contrato:</label>
                             <p class="form-control-plaintext">
                                 <span class="badge bg-secondary">
-                                    <?= sanitize_output($personal['tipo_contrato']) ?>
+                                    <?= sanitize_output($personal['tipo_contrato'] ?? 'Indefinido') ?>
                                 </span>
                             </p>
                         </div>
@@ -86,7 +86,7 @@
                             <label class="form-label fw-bold">Sueldo:</label>
                             <p class="form-control-plaintext">
                                 <span class="fw-bold text-success">
-                                    $<?= number_format($personal['sueldo'], 0, ',', '.') ?>
+                                    $<?= number_format((float)($personal['sueldo'] ?? 0), 0, ',', '.') ?>
                                 </span>
                             </p>
                         </div>
@@ -94,7 +94,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold">Estado:</label>
                             <p class="form-control-plaintext">
-                                <?php if ($personal['is_active']): ?>
+                                <?php if (!isset($personal['is_active']) || $personal['is_active']): ?>
                                     <span class="badge bg-success">
                                         <i class="fas fa-check-circle me-1"></i>
                                         Activo
@@ -161,10 +161,10 @@
                                 <tbody>
                                     <?php foreach ($labores_recientes as $labor): ?>
                                     <tr>
-                                        <td><?= date('d/m/Y', strtotime($labor['fecha_labor'])) ?></td>
-                                        <td><?= sanitize_output($labor['nombre_sector']) ?></td>
-                                        <td><?= sanitize_output($labor['descripcion_labor']) ?></td>
-                                        <td><?= $labor['horas_trabajadas'] ?>h</td>
+                                        <td><?= !empty($labor['fecha_labor']) ? date('d/m/Y', strtotime($labor['fecha_labor'])) : '-' ?></td>
+                                        <td><?= sanitize_output($labor['nombre_sector'] ?? 'Sector General') ?></td>
+                                        <td><?= sanitize_output($labor['descripcion_labor'] ?? $labor['tipo_labor'] ?? 'Labor Agrícola') ?></td>
+                                        <td><?= $labor['horas_trabajadas'] ?? 8 ?>h</td>
                                     </tr>
                                     <?php endforeach; ?>
                                 </tbody>

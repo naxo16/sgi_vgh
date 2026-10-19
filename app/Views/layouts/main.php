@@ -5,14 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($titulo ?? 'Viña Gran Hidalgo - SGI') ?></title>
     
+    <!-- OWASP Top 10 A05: Content Security Policy & Security Meta -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()">
+
     <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- Google Fonts: Playfair Display (Serif Elegante) & Source Sans Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <!-- Custom Unified BEM Design System CSS (Nativo CSS3 - Sin Bootstrap CSS) -->
+    <!-- Custom Unified BEM Design System CSS (Nativo CSS3 - Reset 62.5% - Sin Bootstrap CSS) -->
     <link rel="stylesheet" href="<?= base_url('assets/css/dashboard.css?v=' . (file_exists(FCPATH . 'assets/css/dashboard.css') ? filemtime(FCPATH . 'assets/css/dashboard.css') : time())) ?>">
     
-    <!-- CSRF Token Meta -->
+    <!-- CSRF Token Meta (OWASP Top 10 A01/A04) -->
     <meta name="csrf-token" content="<?= csrf_hash() ?>">
     <?= $this->renderSection('styles') ?>
 </head>
@@ -175,29 +184,56 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="<?= base_url('assets/js/dashboard.js?v=' . (file_exists(FCPATH . 'assets/js/dashboard.js') ? filemtime(FCPATH . 'assets/js/dashboard.js') : time())) ?>"></script>
 
-    <!-- Configuración AJAX CSRF y Utilidades UI -->
+    <!-- Configuración AJAX CSRF, Manejo de Sesión y Utilidades UI Seguras (OWASP Top 10) -->
     <script>
         $.ajaxSetup({
             headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        // OWASP Top 10 A07: Detección y redirección elegante ante sesiones expiradas
+        $(document).ajaxError(function(event, jqXHR) {
+            if (jqXHR.status === 401 || jqXHR.status === 403) {
+                showAlert('Su sesión ha expirado o no tiene permisos suficientes. Redirigiendo...', 'error');
+                setTimeout(() => {
+                    window.location.href = '<?= base_url('/') ?>';
+                }, 1500);
             }
         });
         
+        // OWASP Top 10 A03: Renderizado DOM seguro sin inyección HTML
         function showAlert(message, type = 'success') {
             const alertClass = type === 'success' ? 'vgh-alert--success' : 'vgh-alert--danger';
-            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
-            const alertHtml = `
-                <div class="vgh-alert ${alertClass} fade-in" role="alert">
-                    <div>
-                        <i class="fas ${icon} me-2"></i>
-                        ${message}
-                    </div>
-                    <button type="button" class="vgh-alert__close" onclick="this.parentElement.remove()" aria-label="Cerrar">&times;</button>
-                </div>
-            `;
+            const iconClass = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `vgh-alert ${alertClass} fade-in`;
+            alertDiv.setAttribute('role', 'alert');
+
+            const contentDiv = document.createElement('div');
+            const icon = document.createElement('i');
+            icon.className = `fas ${iconClass} me-2`;
+            contentDiv.appendChild(icon);
+
+            const msgSpan = document.createElement('span');
+            msgSpan.textContent = String(message || '');
+            contentDiv.appendChild(msgSpan);
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'vgh-alert__close';
+            closeBtn.setAttribute('aria-label', 'Cerrar');
+            closeBtn.innerHTML = '&times;';
+            closeBtn.onclick = function() { alertDiv.remove(); };
+
+            alertDiv.appendChild(contentDiv);
+            alertDiv.appendChild(closeBtn);
+
             const content = document.querySelector('.vgh-content');
             if (content) {
-                content.insertAdjacentHTML('afterbegin', alertHtml);
+                content.insertAdjacentElement('afterbegin', alertDiv);
             }
         }
         
@@ -206,16 +242,19 @@
                 $.ajax({
                     url: url,
                     type: 'DELETE',
+                    dataType: 'json',
                     success: function(response) {
-                        if (response.success) {
-                            showAlert(response.message, 'success');
+                        if (response && response.success) {
+                            showAlert(response.message || 'Elemento eliminado con éxito', 'success');
                             setTimeout(() => location.reload(), 1200);
                         } else {
-                            showAlert(response.message, 'error');
+                            showAlert((response && response.message) ? response.message : 'No se pudo eliminar el registro', 'error');
                         }
                     },
-                    error: function() {
-                        showAlert('Error al procesar la solicitud', 'error');
+                    error: function(xhr) {
+                        if (xhr.status !== 401 && xhr.status !== 403) {
+                            showAlert('Error al procesar la solicitud en el servidor', 'error');
+                        }
                     }
                 });
             }

@@ -27,7 +27,7 @@ class LaborModel extends Model
     protected $validationRules = [
         'fecha_labor' => 'required|valid_date[Y-m-d]',
         'id_personal' => 'permit_empty|integer|is_not_unique[personal.id_personal]',
-        'tipo_labor' => 'required|max_length[100]|alpha_space',
+        'tipo_labor' => 'required|max_length[100]',
         'id_sector' => 'permit_empty|integer|is_not_unique[sectores.id_sector]',
         'comentarios' => 'permit_empty|max_length[1000]'
     ];
@@ -43,8 +43,7 @@ class LaborModel extends Model
         ],
         'tipo_labor' => [
             'required' => 'El tipo de labor es obligatorio',
-            'max_length' => 'El tipo de labor no puede exceder 100 caracteres',
-            'alpha_space' => 'El tipo de labor solo puede contener letras y espacios'
+            'max_length' => 'El tipo de labor no puede exceder 100 caracteres'
         ],
         'id_sector' => [
             'integer' => 'El sector debe ser un número válido',
@@ -86,23 +85,52 @@ class LaborModel extends Model
     }
 
     /**
-     * Sanitiza la salida de datos
+     * Sanitiza la salida de datos y normaliza claves de esquema
      */
     protected function sanitizeOutput(array $data)
     {
         if (isset($data['data'])) {
             if (is_array($data['data'])) {
-                foreach ($data['data'] as &$row) {
-                    if (isset($row['tipo_labor'])) {
-                        $row['tipo_labor'] = esc($row['tipo_labor']);
-                    }
-                    if (isset($row['comentarios'])) {
-                        $row['comentarios'] = esc($row['comentarios']);
+                if (isset($data['singleton']) && $data['singleton'] === true) {
+                    $data['data'] = $this->normalizeLaborRow($data['data']);
+                } else {
+                    foreach ($data['data'] as &$row) {
+                        if (is_array($row)) {
+                            $row = $this->normalizeLaborRow($row);
+                        }
                     }
                 }
             }
+        } elseif (is_array($data)) {
+            $data = $this->normalizeLaborRow($data);
         }
         return $data;
+    }
+
+    private function normalizeLaborRow(array $row): array
+    {
+        if (isset($row['tipo_labor'])) {
+            $row['tipo_labor'] = esc($row['tipo_labor']);
+        }
+        if (isset($row['comentarios'])) {
+            $row['comentarios'] = esc($row['comentarios']);
+        }
+        if (isset($row['id_personal']) && !isset($row['personal_id'])) {
+            $row['personal_id'] = $row['id_personal'];
+        } elseif (isset($row['personal_id']) && !isset($row['id_personal'])) {
+            $row['id_personal'] = $row['personal_id'];
+        }
+        if (isset($row['id_sector']) && !isset($row['sector_id'])) {
+            $row['sector_id'] = $row['id_sector'];
+        } elseif (isset($row['sector_id']) && !isset($row['id_sector'])) {
+            $row['id_sector'] = $row['sector_id'];
+        }
+        $row['horas_trabajadas'] = isset($row['horas_trabajadas']) ? (float)$row['horas_trabajadas'] : 8.0;
+        $row['is_active'] = isset($row['is_active']) ? (int)$row['is_active'] : 1;
+        $row['descripcion_labor'] = $row['descripcion_labor'] ?? $row['comentarios'] ?? $row['tipo_labor'] ?? '';
+        $row['observaciones'] = $row['observaciones'] ?? '';
+        $row['clima_adverso'] = $row['clima_adverso'] ?? 0;
+        return $row;
     }
 
     /**
@@ -125,12 +153,14 @@ class LaborModel extends Model
                     $builder->where('labores.fecha_labor <=', $filtros['fecha_hasta']);
                 }
                 
-                if (!empty($filtros['personal_id'])) {
-                    $builder->where('labores.id_personal', $filtros['personal_id']);
+                $idPersonal = $filtros['personal_id'] ?? $filtros['id_personal'] ?? null;
+                if (!empty($idPersonal)) {
+                    $builder->where('labores.id_personal', $idPersonal);
                 }
                 
-                if (!empty($filtros['sector_id'])) {
-                    $builder->where('labores.id_sector', $filtros['sector_id']);
+                $idSector = $filtros['sector_id'] ?? $filtros['id_sector'] ?? null;
+                if (!empty($idSector)) {
+                    $builder->where('labores.id_sector', $idSector);
                 }
                 
                 if (!empty($filtros['busqueda'])) {

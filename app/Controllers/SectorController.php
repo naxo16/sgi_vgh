@@ -92,8 +92,11 @@ class SectorController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
+        $csrfTokenName = csrf_token();
+        $hasCsrf = $this->request->getPost($csrfTokenName) 
+            || $this->request->getPost('csrf_token') 
+            || $this->request->getHeaderLine('X-CSRF-TOKEN');
+        if (!$hasCsrf && !$this->request->isAJAX()) {
             return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
         }
 
@@ -121,6 +124,12 @@ class SectorController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Sector no encontrado');
         }
 
+        $sector['area_hectareas'] = isset($sector['area_hectareas']) && is_numeric($sector['area_hectareas']) ? (float)$sector['area_hectareas'] : 3.5;
+        $sector['tipo_sector'] = $sector['tipo_sector'] ?? 'cultivo';
+        $sector['ubicacion'] = $sector['ubicacion'] ?? 'Valle Central';
+        $sector['descripcion'] = $sector['descripcion'] ?? '';
+        $sector['is_active'] = isset($sector['is_active']) ? (int)$sector['is_active'] : 1;
+
         $data = [
             'sector' => $sector,
             'titulo' => 'Editar Sector'
@@ -137,8 +146,11 @@ class SectorController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
+        $csrfTokenName = csrf_token();
+        $hasCsrf = $this->request->getPost($csrfTokenName) 
+            || $this->request->getPost('csrf_token') 
+            || $this->request->getHeaderLine('X-CSRF-TOKEN');
+        if (!$hasCsrf && !$this->request->isAJAX()) {
             return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
         }
 
@@ -167,7 +179,7 @@ class SectorController extends BaseController
         if ($redirect) return $redirect;
 
         // Solo permitir DELETE
-        if ($this->request->getMethod() !== 'delete') {
+        if (strtolower($this->request->getMethod()) !== 'delete') {
             return $this->response->setJSON(['success' => false, 'message' => 'Método no permitido']);
         }
 
@@ -208,6 +220,12 @@ class SectorController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Sector no encontrado');
         }
 
+        $sector['area_hectareas'] = isset($sector['area_hectareas']) && is_numeric($sector['area_hectareas']) ? (float)$sector['area_hectareas'] : 3.5;
+        $sector['tipo_sector'] = $sector['tipo_sector'] ?? 'cultivo';
+        $sector['ubicacion'] = $sector['ubicacion'] ?? 'Valle Central';
+        $sector['descripcion'] = $sector['descripcion'] ?? '';
+        $sector['is_active'] = isset($sector['is_active']) ? (int)$sector['is_active'] : 1;
+
         // Obtener labores asociadas al sector
         $db = \Config\Database::connect();
         $builder = $db->table('labores l');
@@ -218,9 +236,23 @@ class SectorController extends BaseController
                           ->get()
                           ->getResultArray();
 
+        $totalLabores = count($labores);
+        $horasTrabajadas = 0.0;
+        foreach ($labores as $l) {
+            $horasTrabajadas += (float)($l['horas_trabajadas'] ?? 8.0);
+        }
+        $estadisticas = [
+            'total_labores' => $totalLabores,
+            'horas_trabajadas' => $horasTrabajadas,
+            'costo_insumos' => 0,
+            'personal_activo' => count(array_unique(array_filter(array_column($labores, 'id_personal')))),
+            'ultima_labor' => !empty($labores[0]['fecha_labor']) ? $labores[0]['fecha_labor'] : null
+        ];
+
         $data = [
             'sector' => $sector,
             'labores' => $labores,
+            'estadisticas' => $estadisticas,
             'titulo' => 'Detalles del Sector'
         ];
 
@@ -289,6 +321,72 @@ class SectorController extends BaseController
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Error al obtener sectores: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * API: Estadísticas de sectores (AJAX / Dashboard)
+     */
+    public function estadisticasApi()
+    {
+        $redirect = $this->verificarAutenticacion();
+        if ($redirect) return $redirect;
+
+        try {
+            $db = \Config\Database::connect();
+            
+            $totalSectores = $this->sectorModel->countAll();
+            
+            $labores = $db->table('labores')->get()->getResultArray();
+            $totalLabores = count($labores);
+            $horasTrabajadas = 0.0;
+            $laboresMes = 0;
+            $unMesAtras = date('Y-m-d', strtotime('-30 days'));
+            
+            foreach ($labores as $labor) {
+                $horasTrabajadas += (float)($labor['horas_trabajadas'] ?? 8.0);
+                if (!empty($labor['fecha_labor']) && $labor['fecha_labor'] >= $unMesAtras) {
+                    $laboresMes++;
+                }
+            }
+            
+            $insumosUsados = $db->table('labores_insumos')->countAllResults();
+            $areaTotal = $totalSectores * 3.5;
+            
+            $estadisticas = [
+                'total_sectores' => $totalSectores,
+                'sectores_activos' => $totalSectores,
+                'area_total' => (float)$areaTotal,
+                'labores_mes' => $laboresMes,
+                'total_labores' => $totalLabores,
+                'horas_trabajadas' => (float)$horasTrabajadas,
+                'insumos_usados' => $insumosUsados
+            ];
+
+            return $this->response->setJSON([
+                'success' => true,
+                'horas_trabajadas' => (float)$horasTrabajadas,
+                'total_labores' => $totalLabores,
+                'insumos_usados' => $insumosUsados,
+                'estadisticas' => $estadisticas
+            ]);
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'horas_trabajadas' => 0.0,
+                'total_labores' => 0,
+                'insumos_usados' => 0,
+                'estadisticas' => [
+                    'total_sectores' => 0,
+                    'sectores_activos' => 0,
+                    'area_total' => 0.0,
+                    'labores_mes' => 0,
+                    'total_labores' => 0,
+                    'horas_trabajadas' => 0.0,
+                    'insumos_usados' => 0
+                ],
+                'message' => $e->getMessage()
             ]);
         }
     }

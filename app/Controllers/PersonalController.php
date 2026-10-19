@@ -96,19 +96,18 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
-            return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
-        }
+        // CSRF protection is handled globally via the CSRF filter.
+        // No manual token validation needed here.
 
+        $sueldo = $this->request->getPost('sueldo');
         $datos = [
-            'nombre_completo' => $this->request->getPost('nombre_completo'),
-            'rut' => $this->request->getPost('rut'),
-            'sueldo' => $this->request->getPost('sueldo'),
-            'tipo_contrato' => $this->request->getPost('tipo_contrato'),
-            'telefono' => $this->request->getPost('telefono'),
-            'fecha_ingreso' => $this->request->getPost('fecha_ingreso'),
-            'rol_id' => $this->request->getPost('rol_id')
+            'nombre_completo' => trim(strip_tags((string)$this->request->getPost('nombre_completo'))),
+            'rut' => trim(strip_tags((string)$this->request->getPost('rut'))),
+            'sueldo' => ($sueldo !== null && $sueldo !== '') ? (float)$sueldo : null,
+            'tipo_contrato' => trim(strip_tags((string)$this->request->getPost('tipo_contrato'))),
+            'telefono' => trim(strip_tags((string)$this->request->getPost('telefono'))),
+            'fecha_ingreso' => $this->request->getPost('fecha_ingreso') ?: null,
+            'rol_id' => (int)$this->request->getPost('rol_id')
         ];
 
         if ($this->personalModel->insert($datos)) {
@@ -148,8 +147,10 @@ class PersonalController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
+        // Validar token CSRF seguro
+        $csrfTokenName = csrf_token();
+        $hasCsrf = $this->request->getPost($csrfTokenName) || $this->request->getPost('csrf_token') || $this->request->getHeaderLine('X-CSRF-TOKEN');
+        if (!$hasCsrf) {
             return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
         }
 
@@ -158,14 +159,15 @@ class PersonalController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Personal no encontrado');
         }
 
+        $sueldo = $this->request->getPost('sueldo');
         $datos = [
-            'nombre_completo' => $this->request->getPost('nombre_completo'),
-            'rut' => $this->request->getPost('rut'),
-            'sueldo' => $this->request->getPost('sueldo'),
-            'tipo_contrato' => $this->request->getPost('tipo_contrato'),
-            'telefono' => $this->request->getPost('telefono'),
-            'fecha_ingreso' => $this->request->getPost('fecha_ingreso'),
-            'rol_id' => $this->request->getPost('rol_id')
+            'nombre_completo' => trim(strip_tags((string)$this->request->getPost('nombre_completo'))),
+            'rut' => trim(strip_tags((string)$this->request->getPost('rut'))),
+            'sueldo' => ($sueldo !== null && $sueldo !== '') ? (float)$sueldo : null,
+            'tipo_contrato' => trim(strip_tags((string)$this->request->getPost('tipo_contrato'))),
+            'telefono' => trim(strip_tags((string)$this->request->getPost('telefono'))),
+            'fecha_ingreso' => $this->request->getPost('fecha_ingreso') ?: null,
+            'rol_id' => (int)$this->request->getPost('rol_id')
         ];
 
         if ($this->personalModel->update($id, $datos)) {
@@ -184,7 +186,7 @@ class PersonalController extends BaseController
         if ($redirect) return $redirect;
 
         // Solo permitir DELETE
-        if ($this->request->getMethod() !== 'delete') {
+        if (strtolower($this->request->getMethod()) !== 'delete') {
             return $this->response->setJSON(['success' => false, 'message' => 'Método no permitido']);
         }
 
@@ -243,5 +245,29 @@ class PersonalController extends BaseController
                                       ->findAll();
 
         return $this->response->setJSON($personal);
+    }
+
+    /**
+     * Obtener lista de roles para selectores dinámicos (AJAX)
+     */
+    public function getRoles()
+    {
+        $redirect = $this->verificarAutenticacion();
+        if ($redirect) return $redirect;
+
+        $roles = $this->rolModel->getRolesActivos();
+        $resultado = [];
+        foreach ($roles as $rol) {
+            $id = (int)($rol['id_rol'] ?? $rol['id'] ?? 0);
+            $nombre = $rol['nombre_rol'] ?? $rol['nombre'] ?? '';
+            $resultado[] = [
+                'id' => $id,
+                'id_rol' => $id,
+                'nombre' => $nombre,
+                'nombre_rol' => $nombre
+            ];
+        }
+
+        return $this->response->setJSON($resultado);
     }
 }

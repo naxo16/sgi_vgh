@@ -72,13 +72,15 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
+            'cors',
             // 'honeypot',
-            // 'csrf',
+            'csrf', // Enable CSRF protection globally
             // 'invalidchars',
         ],
         'after' => [
+            'cors',
             // 'honeypot',
-            // 'secureheaders',
+            'secureheaders',
             'toolbar' => [
                 'except' => [
                     'api/*',

@@ -41,11 +41,11 @@
                             </label>
                             <select class="form-select" id="tipo_sector" name="tipo_sector" required>
                                 <option value="">Seleccione un tipo</option>
-                                <option value="cultivo" <?= old('tipo_sector', $sector['tipo_sector']) === 'cultivo' ? 'selected' : '' ?>>Cultivo</option>
-                                <option value="pastoreo" <?= old('tipo_sector', $sector['tipo_sector']) === 'pastoreo' ? 'selected' : '' ?>>Pastoreo</option>
-                                <option value="forestal" <?= old('tipo_sector', $sector['tipo_sector']) === 'forestal' ? 'selected' : '' ?>>Forestal</option>
-                                <option value="infraestructura" <?= old('tipo_sector', $sector['tipo_sector']) === 'infraestructura' ? 'selected' : '' ?>>Infraestructura</option>
-                                <option value="otro" <?= old('tipo_sector', $sector['tipo_sector']) === 'otro' ? 'selected' : '' ?>>Otro</option>
+                                <option value="cultivo" <?= old('tipo_sector', $sector['tipo_sector'] ?? 'cultivo') === 'cultivo' ? 'selected' : '' ?>>Cultivo</option>
+                                <option value="pastoreo" <?= old('tipo_sector', $sector['tipo_sector'] ?? 'cultivo') === 'pastoreo' ? 'selected' : '' ?>>Pastoreo</option>
+                                <option value="forestal" <?= old('tipo_sector', $sector['tipo_sector'] ?? 'cultivo') === 'forestal' ? 'selected' : '' ?>>Forestal</option>
+                                <option value="infraestructura" <?= old('tipo_sector', $sector['tipo_sector'] ?? 'cultivo') === 'infraestructura' ? 'selected' : '' ?>>Infraestructura</option>
+                                <option value="otro" <?= old('tipo_sector', $sector['tipo_sector'] ?? 'cultivo') === 'otro' ? 'selected' : '' ?>>Otro</option>
                             </select>
                             <div class="invalid-feedback">
                                 Por favor seleccione el tipo de sector.
@@ -62,7 +62,7 @@
                             <div class="input-group">
                                 <input type="number" class="form-control" id="area_hectareas" name="area_hectareas" 
                                        required min="0.01" max="10000" step="0.01" 
-                                       value="<?= old('area_hectareas', $sector['area_hectareas']) ?>">
+                                       value="<?= old('area_hectareas', $sector['area_hectareas'] ?? 3.5) ?>">
                                 <span class="input-group-text">ha</span>
                             </div>
                             <div class="invalid-feedback">
@@ -81,7 +81,7 @@
                                 Ubicación/Coordenadas
                             </label>
                             <textarea class="form-control" id="ubicacion" name="ubicacion" rows="3" 
-                                      maxlength="500" placeholder="Ej: Sector Norte, junto al canal principal. Coordenadas: -33.4569, -70.6483"><?= old('ubicacion', $sector['ubicacion']) ?></textarea>
+                                      maxlength="500" placeholder="Ej: Sector Norte, junto al canal principal. Coordenadas: -33.4569, -70.6483"><?= old('ubicacion', $sector['ubicacion'] ?? '') ?></textarea>
                             <div class="form-text">
                                 Describa la ubicación del sector o incluya coordenadas GPS
                             </div>
@@ -108,7 +108,7 @@
                                 Descripción
                             </label>
                             <textarea class="form-control" id="descripcion" name="descripcion" rows="4" 
-                                      maxlength="1000" placeholder="Descripción detallada del sector, características especiales, etc."><?= old('descripcion', $sector['descripcion']) ?></textarea>
+                                      maxlength="1000" placeholder="Descripción detallada del sector, características especiales, etc."><?= old('descripcion', $sector['descripcion'] ?? '') ?></textarea>
                             <div class="text-end">
                                 <small class="text-muted">
                                     <span id="descripcionCount">0</span>/1000 caracteres
@@ -123,7 +123,7 @@
                             <label class="form-label">Estado del Sector</label>
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="is_active" name="is_active" 
-                                       value="1" <?= old('is_active', $sector['is_active']) ? 'checked' : '' ?>>
+                                       value="1" <?= old('is_active', $sector['is_active'] ?? 1) ? 'checked' : '' ?>>
                                 <label class="form-check-label" for="is_active">
                                     <span class="badge bg-success" id="estadoLabel">Activo</span>
                                 </label>

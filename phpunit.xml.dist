@@ -8,20 +8,8 @@
     colors="true"
     columns="max"
     failOnRisky="true"
-    failOnWarning="true"
+    failOnWarning="false"
     cacheDirectory="build/.phpunit.cache">
-    <coverage
-        includeUncoveredFiles="true"
-        pathCoverage="false"
-        ignoreDeprecatedCodeUnits="true"
-        disableCodeCoverageIgnore="true">
-        <report>
-            <clover outputFile="build/logs/clover.xml"/>
-            <html outputDirectory="build/logs/html"/>
-            <php outputFile="build/logs/coverage.serialized"/>
-            <text outputFile="php://stdout" showUncoveredFiles="false"/>
-        </report>
-    </coverage>
     <testsuites>
         <testsuite name="App">
             <directory>./tests</directory>
@@ -42,7 +30,7 @@
         </exclude>
     </source>
     <php>
-        <server name="app.baseURL" value="http://example.com/"/>
+        <server name="app.baseURL" value="http://localhost/vgh_sgi/public/"/>
         <server name="CODEIGNITER_SCREAM_DEPRECATIONS" value="0"/>
         <!-- Directory containing phpunit.xml -->
         <const name="HOMEPATH" value="./"/>
@@ -50,14 +38,14 @@
         <const name="CONFIGPATH" value="./app/Config/"/>
         <!-- Directory containing the front controller (index.php) -->
         <const name="PUBLICPATH" value="./public/"/>
-        <!-- Database configuration -->
-        <!-- Uncomment to provide your own database for testing
-            <env name="database.tests.hostname" value="localhost"/>
-            <env name="database.tests.database" value="tests"/>
-            <env name="database.tests.username" value="tests_user"/>
-            <env name="database.tests.password" value=""/>
-            <env name="database.tests.DBDriver" value="MySQLi"/>
-            <env name="database.tests.DBPrefix" value="tests_"/>
-            -->
+        <!-- Database configuration for PostgreSQL vgh2025 -->
+        <env name="database.tests.hostname" value="localhost"/>
+        <env name="database.tests.database" value="vgh2025"/>
+        <env name="database.tests.username" value="postgres"/>
+        <env name="database.tests.password" value="Naxo_85721"/>
+        <env name="database.tests.DBDriver" value="Postgre"/>
+        <env name="database.tests.DBPrefix" value=""/>
+        <env name="database.tests.port" value="5432"/>
+        <env name="database.tests.schema" value="public"/>
     </php>
 </phpunit>

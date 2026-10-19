@@ -71,12 +71,12 @@
                             </td>
                             <td class="vgh-table__td">
                                 <span class="vgh-badge vgh-badge--gold">
-                                    <?= sanitize_output($persona['tipo_contrato']) ?>
+                                    <?= sanitize_output($persona['tipo_contrato'] ?? 'Indefinido') ?>
                                 </span>
                             </td>
-                            <td class="vgh-table__td"><strong>$<?= number_format($persona['sueldo'], 0, ',', '.') ?></strong></td>
+                            <td class="vgh-table__td"><strong>$<?= number_format((float)($persona['sueldo'] ?? 0), 0, ',', '.') ?></strong></td>
                             <td class="vgh-table__td"><?= sanitize_output($persona['telefono'] ?? 'Sin teléfono') ?></td>
-                            <td class="vgh-table__td"><?= date('d/m/Y', strtotime($persona['fecha_ingreso'])) ?></td>
+                            <td class="vgh-table__td"><?= !empty($persona['fecha_ingreso']) ? date('d/m/Y', strtotime($persona['fecha_ingreso'])) : '-' ?></td>
                             <td class="vgh-table__td" style="text-align: center;">
                                 <div class="vgh-actions">
                                     <a href="<?= base_url('/personal/ver/' . $persona['id_personal']) ?>" 

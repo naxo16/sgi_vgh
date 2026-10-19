@@ -5,6 +5,26 @@
  * ==============================================================================
  */
 
+// Protección contra Clickjacking (OWASP Top 10 A01/A05)
+if (window.top !== window.self) {
+  try {
+    window.top.location = window.self.location;
+  } catch (e) {
+    // Protección en marcos de origen cruzado
+  }
+}
+
+// Sanitizador seguro para inserciones dinámicas en DOM (OWASP Top 10 A03 - XSS)
+window.vghEscape = function (str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
 // Utilidad universal para ejecutar código de forma inmediata o cuando el DOM esté listo
 window.vghReady = function (fn) {
   if (document.readyState !== 'loading') {
@@ -373,13 +393,20 @@ function initSidebar() {
       e.stopPropagation();
     }
 
-    if (window.innerWidth < 1024) {
-      // Móvil: Abrir o cerrar cajón deslizante
+    const width = window.innerWidth;
+
+    if (width < 768) {
+      // Móvil (< 768px): Abrir o cerrar cajón deslizante con velo
       const isOpen = sidebar.classList.toggle('vgh-sidebar--open');
       if (backdrop) backdrop.classList.toggle('vgh-backdrop--active', isOpen);
       document.body.style.overflow = isOpen ? 'hidden' : '';
+    } else if (width < 1024) {
+      // Tablet (768px - 1023px): Alternar entre barra compacta (74px) y expandida (260px)
+      const isExpanded = sidebar.classList.toggle('vgh-sidebar--open');
+      if (mainContent) mainContent.classList.toggle('vgh-main--expanded', isExpanded);
+      if (backdrop) backdrop.classList.toggle('vgh-backdrop--active', isExpanded);
     } else {
-      // Escritorio: Alternar modo colapsado (74px) y normal (260px)
+      // Escritorio (>= 1024px): Alternar modo colapsado (74px) y normal (260px)
       const isCollapsed = sidebar.classList.toggle('vgh-sidebar--collapsed');
       if (mainContent) mainContent.classList.toggle('vgh-main--expanded', isCollapsed);
       localStorage.setItem('vgh_sidebar_collapsed', isCollapsed ? 'true' : 'false');
@@ -404,14 +431,14 @@ function initSidebar() {
     });
   }
 
-  // Clic en el backdrop para cerrar en móvil
+  // Clic en el backdrop para cerrar en móvil y tablet
   if (backdrop) {
     backdrop.addEventListener('click', () => {
       closeMobileSidebar();
     });
   }
 
-  // Tecla Escape para cerrar en móvil
+  // Tecla Escape para cerrar en móvil y tablet
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sidebar.classList.contains('vgh-sidebar--open')) {
       closeMobileSidebar();
@@ -420,22 +447,36 @@ function initSidebar() {
 
   // Reajuste al redimensionar pantalla
   window.addEventListener('resize', () => {
-    if (window.innerWidth >= 1024) {
+    const width = window.innerWidth;
+    if (width >= 1024) {
       if (sidebar.classList.contains('vgh-sidebar--open')) {
         closeMobileSidebar();
       }
       const isCollapsed = localStorage.getItem('vgh_sidebar_collapsed') === 'true';
       sidebar.classList.toggle('vgh-sidebar--collapsed', isCollapsed);
       if (mainContent) mainContent.classList.toggle('vgh-main--expanded', isCollapsed);
+    } else if (width >= 768) {
+      sidebar.classList.remove('vgh-sidebar--collapsed');
+      if (!sidebar.classList.contains('vgh-sidebar--open')) {
+        if (mainContent) mainContent.classList.remove('vgh-main--expanded');
+      }
+      if (backdrop) backdrop.classList.remove('vgh-backdrop--active');
+      document.body.style.overflow = '';
     } else {
       sidebar.classList.remove('vgh-sidebar--collapsed');
       if (mainContent) mainContent.classList.remove('vgh-main--expanded');
+      if (!sidebar.classList.contains('vgh-sidebar--open')) {
+        document.body.style.overflow = '';
+      }
     }
   });
 
   function closeMobileSidebar() {
     sidebar.classList.remove('vgh-sidebar--open');
     if (backdrop) backdrop.classList.remove('vgh-backdrop--active');
+    if (mainContent && window.innerWidth < 1024) {
+      mainContent.classList.remove('vgh-main--expanded');
+    }
     document.body.style.overflow = '';
   }
 }

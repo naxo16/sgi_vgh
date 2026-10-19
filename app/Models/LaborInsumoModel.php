@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class LaborInsumoModel extends Model
 {
     protected $table = 'labores_insumos';
-    protected $primaryKey = ['id_labor', 'id_insumo'];
+    protected $primaryKey = 'id_labor';
     protected $useAutoIncrement = false;
     protected $returnType = 'array';
     protected $useSoftDeletes = false;
@@ -60,7 +60,7 @@ class LaborInsumoModel extends Model
      */
     public function getInsumosPorLabor(int $laborId)
     {
-        return $this->select('labores_insumos.*, insumos.nombre_insumo, insumos.unidad')
+        return $this->select('labores_insumos.*, labores_insumos.cantidad as cantidad_utilizada, insumos.nombre_insumo, insumos.unidad, insumos.unidad as unidad_medida, insumos.precio_unitario')
                    ->join('insumos', 'insumos.id_insumo = labores_insumos.id_insumo')
                    ->where('id_labor', $laborId)
                    ->findAll();
@@ -81,7 +81,7 @@ class LaborInsumoModel extends Model
     /**
      * Agrega un insumo a una labor
      */
-    public function agregarInsumoALabor(int $laborId, int $insumoId, float $cantidad = null)
+    public function agregarInsumoALabor(int $laborId, int $insumoId, ?float $cantidad = null)
     {
         $data = [
             'id_labor' => $laborId,
@@ -106,11 +106,16 @@ class LaborInsumoModel extends Model
     /**
      * Elimina un insumo de una labor
      */
-    public function eliminarInsumoDeLaor(int $laborId, int $insumoId)
+    public function eliminarInsumoDeLabor(int $laborId, int $insumoId)
     {
         return $this->where('id_labor', $laborId)
                    ->where('id_insumo', $insumoId)
                    ->delete();
+    }
+
+    public function eliminarInsumoDeLaor(int $laborId, int $insumoId)
+    {
+        return $this->eliminarInsumoDeLabor($laborId, $insumoId);
     }
 
     /**
@@ -118,11 +123,21 @@ class LaborInsumoModel extends Model
      */
     public function getConsumoInsumoPorFechas(int $insumoId, string $fechaInicio, string $fechaFin)
     {
-        return $this->select('SUM(cantidad) as total_consumo')
+        $res = $this->select('COALESCE(SUM(cantidad), 0) as total_consumo')
                    ->join('labores', 'labores.id_labor = labores_insumos.id_labor')
                    ->where('id_insumo', $insumoId)
                    ->where('labores.fecha_labor >=', $fechaInicio)
                    ->where('labores.fecha_labor <=', $fechaFin)
                    ->first();
+
+        return (float)($res['total_consumo'] ?? 0);
+    }
+
+    /**
+     * Alias compatible para controladores
+     */
+    public function getConsumoTotalPorRangoFechas(int $insumoId, string $fechaInicio, string $fechaFin)
+    {
+        return $this->getConsumoInsumoPorFechas($insumoId, $fechaInicio, $fechaFin);
     }
 }

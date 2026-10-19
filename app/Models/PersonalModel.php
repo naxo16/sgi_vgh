@@ -27,11 +27,11 @@ class PersonalModel extends Model
 
     // Validation
     protected $validationRules = [
-        'nombre_completo' => 'required|max_length[150]|alpha_space',
-        'rut' => 'required|max_length[20]|is_unique[personal.rut]',
+        'nombre_completo' => 'required|max_length[150]|regex_match[/^[\p{L}\s\.\'-]+$/u]',
+        'rut' => 'required|max_length[20]|is_unique[personal.rut,id_personal,{id_personal}]',
         'sueldo' => 'permit_empty|decimal|greater_than_equal_to[0]',
-        'tipo_contrato' => 'permit_empty|max_length[50]|alpha_space',
-        'telefono' => 'permit_empty|max_length[20]|regex_match[/^[0-9+\-\s()]+$/]',
+        'tipo_contrato' => 'permit_empty|max_length[50]',
+        'telefono' => 'permit_empty|max_length[20]',
         'fecha_ingreso' => 'permit_empty|valid_date[Y-m-d]',
         'rol_id' => 'required|integer|is_not_unique[roles.id_rol]'
     ];
@@ -40,7 +40,7 @@ class PersonalModel extends Model
         'nombre_completo' => [
             'required' => 'El nombre completo es obligatorio',
             'max_length' => 'El nombre no puede exceder 150 caracteres',
-            'alpha_space' => 'El nombre solo puede contener letras y espacios'
+            'regex_match' => 'El nombre contiene caracteres inválidos'
         ],
         'rut' => [
             'required' => 'El RUT es obligatorio',
@@ -52,12 +52,10 @@ class PersonalModel extends Model
             'greater_than_equal_to' => 'El sueldo no puede ser negativo'
         ],
         'tipo_contrato' => [
-            'max_length' => 'El tipo de contrato no puede exceder 50 caracteres',
-            'alpha_space' => 'El tipo de contrato solo puede contener letras y espacios'
+            'max_length' => 'El tipo de contrato no puede exceder 50 caracteres'
         ],
         'telefono' => [
-            'max_length' => 'El teléfono no puede exceder 20 caracteres',
-            'regex_match' => 'El formato del teléfono no es válido'
+            'max_length' => 'El teléfono no puede exceder 20 caracteres'
         ],
         'fecha_ingreso' => [
             'valid_date' => 'La fecha de ingreso debe tener formato válido (YYYY-MM-DD)'

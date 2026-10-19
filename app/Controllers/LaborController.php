@@ -176,17 +176,22 @@ class LaborController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
+        // Validar token CSRF seguro
+        $csrfTokenName = csrf_token();
+        $hasCsrf = $this->request->getPost($csrfTokenName) || $this->request->getPost('csrf_token') || $this->request->getHeaderLine('X-CSRF-TOKEN');
+        if (!$hasCsrf) {
             return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
         }
 
+        $idPersonal = $this->request->getPost('id_personal') ?: $this->request->getPost('personal_id');
+        $idSector = $this->request->getPost('id_sector') ?: $this->request->getPost('sector_id');
+
         $datos = [
             'fecha_labor' => $this->request->getPost('fecha_labor'),
-            'id_personal' => $this->request->getPost('id_personal'),
-            'tipo_labor' => $this->request->getPost('tipo_labor'),
-            'id_sector' => $this->request->getPost('id_sector'),
-            'comentarios' => $this->request->getPost('comentarios')
+            'id_personal' => !empty($idPersonal) ? (int)$idPersonal : null,
+            'tipo_labor' => $this->request->getPost('tipo_labor') ?: $this->request->getPost('descripcion_labor') ?: 'Labor General',
+            'id_sector' => !empty($idSector) ? (int)$idSector : null,
+            'comentarios' => $this->request->getPost('comentarios') ?: $this->request->getPost('observaciones') ?: $this->request->getPost('descripcion_labor')
         ];
 
         $db = \Config\Database::connect();
@@ -197,20 +202,31 @@ class LaborController extends BaseController
             $laborId = $this->laborModel->insert($datos);
             
             if (!$laborId) {
-                throw new \Exception('Error al crear la labor');
+                $errores = $this->laborModel->errors();
+                throw new \Exception(!empty($errores) ? implode(', ', $errores) : 'Error al crear la labor');
             }
 
             // Procesar insumos si se proporcionaron
-            $insumos = $this->request->getPost('insumos');
-            $cantidades = $this->request->getPost('cantidades');
+            $insumosPost = $this->request->getPost('insumos');
+            $cantidadesPost = $this->request->getPost('cantidades');
 
-            if ($insumos && $cantidades) {
-                foreach ($insumos as $index => $insumoId) {
-                    if (!empty($insumoId) && !empty($cantidades[$index])) {
+            if (is_array($insumosPost)) {
+                foreach ($insumosPost as $index => $item) {
+                    if (is_array($item)) {
+                        $insumoId = $item['insumo_id'] ?? $item['id_insumo'] ?? null;
+                        $cantidad = $item['cantidad_utilizada'] ?? $item['cantidad'] ?? null;
+                        if (!empty($insumoId) && !empty($cantidad)) {
+                            $this->laborInsumoModel->agregarInsumoALabor(
+                                (int)$laborId, 
+                                (int)$insumoId, 
+                                (float)$cantidad
+                            );
+                        }
+                    } elseif (!empty($item) && isset($cantidadesPost[$index]) && !empty($cantidadesPost[$index])) {
                         $this->laborInsumoModel->agregarInsumoALabor(
-                            $laborId, 
-                            $insumoId, 
-                            $cantidades[$index]
+                            (int)$laborId, 
+                            (int)$item, 
+                            (float)$cantidadesPost[$index]
                         );
                     }
                 }
@@ -243,12 +259,26 @@ class LaborController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Labor no encontrada');
         }
 
+        // Asegurar compatibilidad total de llaves para vistas y controladores
+        $labor['personal_id'] = $labor['id_personal'] ?? $labor['personal_id'] ?? null;
+        $labor['id_personal'] = $labor['id_personal'] ?? $labor['personal_id'] ?? null;
+        $labor['sector_id'] = $labor['id_sector'] ?? $labor['sector_id'] ?? null;
+        $labor['id_sector'] = $labor['id_sector'] ?? $labor['sector_id'] ?? null;
+        $labor['horas_trabajadas'] = $labor['horas_trabajadas'] ?? 8;
+        $labor['is_active'] = $labor['is_active'] ?? 1;
+        $labor['descripcion_labor'] = $labor['descripcion_labor'] ?? $labor['tipo_labor'] ?? $labor['comentarios'] ?? '';
+        $labor['observaciones'] = $labor['observaciones'] ?? $labor['comentarios'] ?? '';
+        $labor['clima_adverso'] = $labor['clima_adverso'] ?? 0;
+
+        $insumosDeLabor = $this->laborInsumoModel->getInsumosPorLabor($id);
+
         $data = [
             'labor' => $labor,
             'personal' => $this->personalModel->getPersonalConRol(),
             'sectores' => $this->sectorModel->getSectoresActivos(),
             'insumos' => $this->insumoModel->getInsumosActivos(),
-            'laborInsumos' => $this->laborInsumoModel->getInsumosPorLabor($id),
+            'laborInsumos' => $insumosDeLabor,
+            'insumos_labor' => $insumosDeLabor,
             'titulo' => 'Editar Labor'
         ];
 
@@ -263,8 +293,10 @@ class LaborController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
+        // Validar token CSRF seguro
+        $csrfTokenName = csrf_token();
+        $hasCsrf = $this->request->getPost($csrfTokenName) || $this->request->getPost('csrf_token') || $this->request->getHeaderLine('X-CSRF-TOKEN');
+        if (!$hasCsrf) {
             return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
         }
 
@@ -273,12 +305,15 @@ class LaborController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Labor no encontrada');
         }
 
+        $idPersonal = $this->request->getPost('id_personal') ?: $this->request->getPost('personal_id');
+        $idSector = $this->request->getPost('id_sector') ?: $this->request->getPost('sector_id');
+
         $datos = [
             'fecha_labor' => $this->request->getPost('fecha_labor'),
-            'id_personal' => $this->request->getPost('id_personal'),
-            'tipo_labor' => $this->request->getPost('tipo_labor'),
-            'id_sector' => $this->request->getPost('id_sector'),
-            'comentarios' => $this->request->getPost('comentarios')
+            'id_personal' => !empty($idPersonal) ? (int)$idPersonal : null,
+            'tipo_labor' => $this->request->getPost('tipo_labor') ?: $this->request->getPost('descripcion_labor') ?: 'Labor General',
+            'id_sector' => !empty($idSector) ? (int)$idSector : null,
+            'comentarios' => $this->request->getPost('comentarios') ?: $this->request->getPost('observaciones') ?: $this->request->getPost('descripcion_labor')
         ];
 
         if ($this->laborModel->update($id, $datos)) {
@@ -297,7 +332,7 @@ class LaborController extends BaseController
         if ($redirect) return $redirect;
 
         // Solo permitir DELETE
-        if ($this->request->getMethod() !== 'delete') {
+        if (strtolower($this->request->getMethod()) !== 'delete') {
             return $this->response->setJSON(['success' => false, 'message' => 'Método no permitido']);
         }
 
@@ -321,8 +356,9 @@ class LaborController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        $labor = $this->laborModel->select('labores.*, personal.nombre_completo, sectores.nombre_sector')
+        $labor = $this->laborModel->select('labores.*, personal.nombre_completo, personal.nombre_completo as nombre_personal, roles.nombre_rol, sectores.nombre_sector, sectores.nombre_sector as ubicacion_sector')
                                  ->join('personal', 'personal.id_personal = labores.id_personal', 'left')
+                                 ->join('roles', 'roles.id_rol = personal.rol_id', 'left')
                                  ->join('sectores', 'sectores.id_sector = labores.id_sector', 'left')
                                  ->find($id);
 
@@ -330,9 +366,24 @@ class LaborController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Labor no encontrada');
         }
 
+        // Campos por defecto si no existen
+        $labor['descripcion_labor'] = $labor['comentarios'] ?? $labor['tipo_labor'];
+        $labor['observaciones'] = $labor['comentarios'] ?? '';
+        $labor['horas_trabajadas'] = $labor['horas_trabajadas'] ?? 8;
+
+        $insumos = $this->laborInsumoModel->getInsumosPorLabor($id);
+        $costoTotalInsumos = 0;
+        foreach ($insumos as $ins) {
+            $cant = (float)($ins['cantidad_utilizada'] ?? $ins['cantidad'] ?? 0);
+            $pu = (float)($ins['precio_unitario'] ?? 0);
+            $costoTotalInsumos += ($cant * $pu);
+        }
+
         $data = [
             'labor' => $labor,
-            'insumos' => $this->laborInsumoModel->getInsumosPorLabor($id),
+            'insumos' => $insumos,
+            'insumos_labor' => $insumos,
+            'costoTotalInsumos' => $costoTotalInsumos,
             'titulo' => 'Detalles de la Labor'
         ];
 

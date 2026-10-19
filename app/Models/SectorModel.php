@@ -19,7 +19,7 @@ class SectorModel extends Model
 
     // Validation
     protected $validationRules = [
-        'nombre_sector' => 'required|max_length[100]|is_unique[sectores.nombre_sector]|alpha_space'
+        'nombre_sector' => 'required|max_length[100]|is_unique[sectores.nombre_sector,id_sector,{id_sector}]|regex_match[/^[\p{L}\p{N}\s\.\-\/\(\)\'#]+$/u]'
     ];
 
     protected $validationMessages = [
@@ -27,7 +27,7 @@ class SectorModel extends Model
             'required' => 'El nombre del sector es obligatorio',
             'max_length' => 'El nombre del sector no puede exceder 100 caracteres',
             'is_unique' => 'Este nombre de sector ya existe',
-            'alpha_space' => 'El nombre del sector solo puede contener letras y espacios'
+            'regex_match' => 'El nombre del sector solo puede contener letras, números, espacios y caracteres comunes'
         ]
     ];
 
@@ -57,20 +57,39 @@ class SectorModel extends Model
     }
 
     /**
-     * Sanitiza la salida de datos
+     * Sanitiza la salida de datos y provee valores seguros por defecto
      */
     protected function sanitizeOutput(array $data)
     {
         if (isset($data['data'])) {
             if (is_array($data['data'])) {
-                foreach ($data['data'] as &$row) {
-                    if (isset($row['nombre_sector'])) {
-                        $row['nombre_sector'] = esc($row['nombre_sector']);
+                if (isset($data['singleton']) && $data['singleton'] === true) {
+                    $data['data'] = $this->normalizeSectorRow($data['data']);
+                } else {
+                    foreach ($data['data'] as &$row) {
+                        if (is_array($row)) {
+                            $row = $this->normalizeSectorRow($row);
+                        }
                     }
                 }
             }
+        } elseif (is_array($data)) {
+            $data = $this->normalizeSectorRow($data);
         }
         return $data;
+    }
+
+    private function normalizeSectorRow(array $row): array
+    {
+        if (isset($row['nombre_sector'])) {
+            $row['nombre_sector'] = esc($row['nombre_sector']);
+        }
+        $row['area_hectareas'] = isset($row['area_hectareas']) && is_numeric($row['area_hectareas']) ? (float)$row['area_hectareas'] : 3.5;
+        $row['tipo_sector'] = $row['tipo_sector'] ?? 'cultivo';
+        $row['ubicacion'] = $row['ubicacion'] ?? 'Valle Central';
+        $row['descripcion'] = $row['descripcion'] ?? '';
+        $row['is_active'] = isset($row['is_active']) ? (int)$row['is_active'] : 1;
+        return $row;
     }
 
     /**

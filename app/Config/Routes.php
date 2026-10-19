@@ -11,14 +11,19 @@ $routes->get('/menu', 'Home::menu');
 $routes->post('/authenticate', 'Home::authenticate');
 $routes->get('/logout', 'Home::logout');
 
+// Soporte global preflight CORS para navegadores y peticiones asíncronas
+$routes->options('(:any)', static function () {
+    return service('response')->setStatusCode(204);
+});
+
 // Rutas de depuración (desactivar en producción)
 // Rutas de depuración (solo en desarrollo)
 if (env('APP_ENV', 'production') === 'development') {
     $routes->group('debug', function($routes) {
         $routes->get('usuarios', 'DebugController::usuarios');
-        $routes->match(['get','post'], 'reset-password', 'DebugController::resetPassword');
-        $routes->match(['get','post'], 'usuario-con-hash', 'DebugController::usuarioConHash');
-        $routes->match(['get','post'], 'verificar-password', 'DebugController::verificarPassword');
+        $routes->match(['GET', 'POST'], 'reset-password', 'DebugController::resetPassword');
+        $routes->match(['GET', 'POST'], 'usuario-con-hash', 'DebugController::usuarioConHash');
+        $routes->match(['GET', 'POST'], 'verificar-password', 'DebugController::verificarPassword');
     });
 }
 
@@ -33,6 +38,7 @@ $routes->group('personal', function($routes) {
     $routes->delete('eliminar/(:num)', 'PersonalController::eliminar/$1', ['filter' => 'csrf']);
     $routes->get('ver/(:num)', 'PersonalController::ver/$1');
     $routes->get('buscar', 'PersonalController::buscar');
+    $routes->get('getRoles', 'PersonalController::getRoles');
 });
 
 // Rutas para Labores
@@ -62,16 +68,19 @@ $routes->group('sectores', function($routes) {
     $routes->get('buscar', 'SectorController::buscar');
     $routes->get('activos', 'SectorController::getSectoresActivos');
     $routes->get('api/listar', 'SectorController::listarApi');
+    $routes->get('api/estadisticas', 'SectorController::estadisticasApi');
+    $routes->get('estadisticas', 'SectorController::estadisticasApi');
 });
 
 // Rutas para Insumos
-$routes->group('insumos', ['filter' => 'csrf'], function($routes) {
+$routes->group('insumos', function($routes) {
     $routes->get('/', 'InsumoController::index');
+    $routes->get('listar', 'InsumoController::listar');
     $routes->get('crear', 'InsumoController::crear');
-    $routes->post('guardar', 'InsumoController::guardar');
+    $routes->post('guardar', 'InsumoController::guardar', ['filter' => 'csrf']);
     $routes->get('editar/(:num)', 'InsumoController::editar/$1');
-    $routes->post('actualizar/(:num)', 'InsumoController::actualizar/$1');
-    $routes->delete('eliminar/(:num)', 'InsumoController::eliminar/$1');
+    $routes->post('actualizar/(:num)', 'InsumoController::actualizar/$1', ['filter' => 'csrf']);
+    $routes->delete('eliminar/(:num)', 'InsumoController::eliminar/$1', ['filter' => 'csrf']);
     $routes->get('ver/(:num)', 'InsumoController::ver/$1');
     $routes->get('buscar', 'InsumoController::buscar');
     $routes->get('activos', 'InsumoController::getInsumosActivos');
@@ -90,15 +99,15 @@ $routes->group('api/insumos', function($routes) {
 });
 
 // Rutas para Usuarios
-$routes->group('usuarios', ['filter' => 'csrf'], function($routes) {
+$routes->group('usuarios', function($routes) {
     $routes->get('/', 'UsuarioController::index');
     $routes->get('crear', 'UsuarioController::crear');
-    $routes->post('guardar', 'UsuarioController::guardar');
+    $routes->post('guardar', 'UsuarioController::guardar', ['filter' => 'csrf']);
     $routes->get('editar/(:num)', 'UsuarioController::editar/$1');
-    $routes->put('actualizar/(:num)', 'UsuarioController::actualizar/$1');
-    $routes->delete('eliminar/(:num)', 'UsuarioController::eliminar/$1');
+    $routes->match(['POST', 'PUT'], 'actualizar/(:num)', 'UsuarioController::actualizar/$1', ['filter' => 'csrf']);
+    $routes->delete('eliminar/(:num)', 'UsuarioController::eliminar/$1', ['filter' => 'csrf']);
     $routes->get('ver/(:num)', 'UsuarioController::ver/$1');
-    $routes->post('cambiarEstado/(:num)', 'UsuarioController::cambiarEstado/$1');
-    $routes->post('resetPassword/(:num)', 'UsuarioController::resetPassword/$1');
+    $routes->post('cambiarEstado/(:num)', 'UsuarioController::cambiarEstado/$1', ['filter' => 'csrf']);
+    $routes->post('resetPassword/(:num)', 'UsuarioController::resetPassword/$1', ['filter' => 'csrf']);
     $routes->get('buscar', 'UsuarioController::buscar');
 });

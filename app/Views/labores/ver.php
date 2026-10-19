@@ -32,10 +32,16 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold">Fecha de Labor:</label>
                             <p class="form-control-plaintext">
-                                <?= date('d/m/Y', strtotime($labor['fecha_labor'])) ?>
-                                <small class="text-muted">
-                                    (<?= ucfirst(strftime('%A', strtotime($labor['fecha_labor']))) ?>)
-                                </small>
+                                <?= !empty($labor['fecha_labor']) ? date('d/m/Y', strtotime($labor['fecha_labor'])) : '-' ?>
+                                <?php if (!empty($labor['fecha_labor'])): ?>
+                                    <?php 
+                                    $diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                                    $diaNombre = $diasSemana[date('w', strtotime($labor['fecha_labor']))] ?? '';
+                                    ?>
+                                    <small class="text-muted">
+                                        (<?= $diaNombre ?>)
+                                    </small>
+                                <?php endif; ?>
                             </p>
                         </div>
 
@@ -43,11 +49,11 @@
                             <label class="form-label fw-bold">Personal Asignado:</label>
                             <p class="form-control-plaintext">
                                 <span class="badge bg-info">
-                                    <?= sanitize_output($labor['nombre_personal']) ?>
+                                    <?= sanitize_output($labor['nombre_personal'] ?? $labor['nombre_completo'] ?? 'No asignado') ?>
                                 </span>
                                 <br>
                                 <small class="text-muted">
-                                    Rol: <?= sanitize_output($labor['nombre_rol']) ?>
+                                    Rol: <?= sanitize_output($labor['nombre_rol'] ?? 'Operario') ?>
                                 </small>
                             </p>
                         </div>
@@ -56,7 +62,7 @@
                             <label class="form-label fw-bold">Sector:</label>
                             <p class="form-control-plaintext">
                                 <span class="badge bg-secondary">
-                                    <?= sanitize_output($labor['nombre_sector']) ?>
+                                    <?= sanitize_output($labor['nombre_sector'] ?? 'Sector General') ?>
                                 </span>
                                 <?php if (!empty($labor['ubicacion_sector'])): ?>
                                     <br>
@@ -114,15 +120,15 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold">Descripción Detallada:</label>
                             <div class="border rounded p-3 bg-light">
-                                <?= nl2br(sanitize_output($labor['descripcion_labor'])) ?>
+                                <?= nl2br(sanitize_output($labor['descripcion_labor'] ?? $labor['comentarios'] ?? $labor['tipo_labor'] ?? 'Sin descripción adicional')) ?>
                             </div>
                         </div>
 
-                        <?php if (!empty($labor['observaciones'])): ?>
+                        <?php if (!empty($labor['observaciones']) || !empty($labor['comentarios'])): ?>
                         <div class="mb-3">
                             <label class="form-label fw-bold">Observaciones:</label>
                             <div class="border rounded p-3 bg-light">
-                                <?= nl2br(sanitize_output($labor['observaciones'])) ?>
+                                <?= nl2br(sanitize_output($labor['observaciones'] ?? $labor['comentarios'] ?? '')) ?>
                             </div>
                         </div>
                         <?php endif; ?>
@@ -130,7 +136,8 @@
                 </div>
 
                 <!-- Insumos Utilizados -->
-                <?php if (!empty($insumos_labor)): ?>
+                <?php $insumosList = !empty($insumos_labor) ? $insumos_labor : (!empty($insumos) ? $insumos : []); ?>
+                <?php if (!empty($insumosList)): ?>
                 <hr>
                 <div class="row">
                     <div class="col-12">
@@ -151,16 +158,18 @@
                                 </thead>
                                 <tbody>
                                     <?php 
-                                    $costoTotalInsumos = 0;
-                                    foreach ($insumos_labor as $insumo): 
-                                        $costoTotal = $insumo['cantidad_utilizada'] * $insumo['precio_unitario'];
-                                        $costoTotalInsumos += $costoTotal;
+                                    $costoTotalInsumosCalculado = 0;
+                                    foreach ($insumosList as $insumo): 
+                                        $cant = (float)($insumo['cantidad_utilizada'] ?? $insumo['cantidad'] ?? 0);
+                                        $pu = (float)($insumo['precio_unitario'] ?? 0);
+                                        $costoTotal = $cant * $pu;
+                                        $costoTotalInsumosCalculado += $costoTotal;
                                     ?>
                                     <tr>
-                                        <td><?= sanitize_output($insumo['nombre_insumo']) ?></td>
-                                        <td><?= $insumo['cantidad_utilizada'] ?></td>
-                                        <td><?= sanitize_output($insumo['unidad_medida']) ?></td>
-                                        <td>$<?= number_format($insumo['precio_unitario'], 0, ',', '.') ?></td>
+                                        <td><?= sanitize_output($insumo['nombre_insumo'] ?? 'Insumo') ?></td>
+                                        <td><?= $cant ?></td>
+                                        <td><?= sanitize_output($insumo['unidad_medida'] ?? $insumo['unidad'] ?? 'unidad') ?></td>
+                                        <td>$<?= number_format($pu, 0, ',', '.') ?></td>
                                         <td class="fw-bold">$<?= number_format($costoTotal, 0, ',', '.') ?></td>
                                     </tr>
                                     <?php endforeach; ?>
@@ -168,7 +177,7 @@
                                 <tfoot>
                                     <tr class="table-info">
                                         <th colspan="4">Total Costo Insumos:</th>
-                                        <th>$<?= number_format($costoTotalInsumos, 0, ',', '.') ?></th>
+                                        <th>$<?= number_format($costoTotalInsumosCalculado, 0, ',', '.') ?></th>
                                     </tr>
                                 </tfoot>
                             </table>
