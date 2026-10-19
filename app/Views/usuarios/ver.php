@@ -111,7 +111,7 @@
                                         Fecha de Creación:
                                     </label>
                                     <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($usuario['created_at'])) ?>
+                                        <?= !empty($usuario['created_at']) ? date('d/m/Y H:i:s', strtotime($usuario['created_at'])) : '<span class="text-muted">No registrada</span>' ?>
                                     </p>
                                 </div>
                                 
@@ -121,7 +121,7 @@
                                         Última Actualización:
                                     </label>
                                     <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($usuario['updated_at'])) ?>
+                                        <?= !empty($usuario['updated_at']) ? date('d/m/Y H:i:s', strtotime($usuario['updated_at'])) : '<span class="text-muted">No registrada</span>' ?>
                                     </p>
                                 </div>
                                 

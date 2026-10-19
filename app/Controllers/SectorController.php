@@ -129,6 +129,8 @@ class SectorController extends BaseController
         $sector['ubicacion'] = $sector['ubicacion'] ?? 'Valle Central';
         $sector['descripcion'] = $sector['descripcion'] ?? '';
         $sector['is_active'] = isset($sector['is_active']) ? (int)$sector['is_active'] : 1;
+        $sector['created_at'] = $sector['created_at'] ?? null;
+        $sector['updated_at'] = $sector['updated_at'] ?? null;
 
         $data = [
             'sector' => $sector,
@@ -185,7 +187,10 @@ class SectorController extends BaseController
 
         $sector = $this->sectorModel->find($id);
         if (!$sector) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Sector no encontrado']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Sector no encontrado']);
+            }
+            return redirect()->to('/sectores')->with('error', 'Sector no encontrado');
         }
 
         // Verificar si el sector está siendo usado en labores
@@ -194,16 +199,25 @@ class SectorController extends BaseController
         $count = $builder->where('id_sector', $id)->countAllResults();
 
         if ($count > 0) {
-            return $this->response->setJSON([
-                'success' => false, 
-                'message' => 'No se puede eliminar el sector porque está siendo usado en labores'
-            ]);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'success' => false, 
+                    'message' => 'No se puede eliminar el sector porque está siendo usado en labores'
+                ]);
+            }
+            return redirect()->to('/sectores')->with('error', 'No se puede eliminar el sector porque está siendo usado en labores');
         }
 
         if ($this->sectorModel->delete($id)) {
-            return $this->response->setJSON(['success' => true, 'message' => 'Sector eliminado exitosamente']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => true, 'message' => 'Sector eliminado exitosamente']);
+            }
+            return redirect()->to('/sectores')->with('success', 'Sector eliminado exitosamente');
         } else {
-            return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar sector']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar sector']);
+            }
+            return redirect()->to('/sectores')->with('error', 'Error al eliminar sector');
         }
     }
 
@@ -225,6 +239,8 @@ class SectorController extends BaseController
         $sector['ubicacion'] = $sector['ubicacion'] ?? 'Valle Central';
         $sector['descripcion'] = $sector['descripcion'] ?? '';
         $sector['is_active'] = isset($sector['is_active']) ? (int)$sector['is_active'] : 1;
+        $sector['created_at'] = $sector['created_at'] ?? null;
+        $sector['updated_at'] = $sector['updated_at'] ?? null;
 
         // Obtener labores asociadas al sector
         $db = \Config\Database::connect();

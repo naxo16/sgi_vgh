@@ -199,7 +199,7 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Fecha de Creación:</label>
                                     <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($labor['created_at'])) ?>
+                                        <?= !empty($labor['created_at']) ? date('d/m/Y H:i:s', strtotime($labor['created_at'])) : '<span class="text-muted">No registrada</span>' ?>
                                     </p>
                                 </div>
                             </div>
@@ -207,7 +207,7 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Última Actualización:</label>
                                     <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($labor['updated_at'])) ?>
+                                        <?= !empty($labor['updated_at']) ? date('d/m/Y H:i:s', strtotime($labor['updated_at'])) : '<span class="text-muted">No registrada</span>' ?>
                                     </p>
                                 </div>
                             </div>
@@ -279,27 +279,24 @@
 <script>
 function confirmarEliminacion(id) {
     if (confirm('¿Está seguro de que desea eliminar esta labor?\n\nEsta acción no se puede deshacer y también eliminará todos los registros de insumos asociados.')) {
-        // Crear formulario para enviar DELETE
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '<?= base_url('/labores/eliminar/') ?>' + id;
-        
-        // Agregar token CSRF
-        const csrfToken = document.createElement('input');
-        csrfToken.type = 'hidden';
-        csrfToken.name = '<?= csrf_token() ?>';
-        csrfToken.value = '<?= csrf_hash() ?>';
-        form.appendChild(csrfToken);
-        
-        // Agregar método DELETE
-        const methodField = document.createElement('input');
-        methodField.type = 'hidden';
-        methodField.name = '_method';
-        methodField.value = 'DELETE';
-        form.appendChild(methodField);
-        
-        document.body.appendChild(form);
-        form.submit();
+        $.ajax({
+            url: '<?= base_url('/labores/eliminar/') ?>' + id,
+            type: 'DELETE',
+            dataType: 'json',
+            success: function(response) {
+                if (response && response.success) {
+                    showAlert(response.message || 'Labor eliminada exitosamente', 'success');
+                    setTimeout(() => {
+                        window.location.href = '<?= base_url('/labores') ?>';
+                    }, 1200);
+                } else {
+                    showAlert((response && response.message) ? response.message : 'Error al eliminar labor', 'error');
+                }
+            },
+            error: function(xhr) {
+                showAlert('Error al procesar la solicitud en el servidor', 'error');
+            }
+        });
     }
 }
 

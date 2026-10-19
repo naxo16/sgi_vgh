@@ -110,8 +110,8 @@
                             <div class="mb-3">
                                 <label for="is_active" class="form-label">Estado</label>
                                 <select class="form-select" id="is_active" name="is_active">
-                                    <option value="1" <?= old('is_active', $personal['is_active']) == '1' ? 'selected' : '' ?>>Activo</option>
-                                    <option value="0" <?= old('is_active', $personal['is_active']) == '0' ? 'selected' : '' ?>>Inactivo</option>
+                                    <option value="1" <?= old('is_active', $personal['is_active'] ?? '1') == '1' ? 'selected' : '' ?>>Activo</option>
+                                    <option value="0" <?= old('is_active', $personal['is_active'] ?? '1') == '0' ? 'selected' : '' ?>>Inactivo</option>
                                 </select>
                             </div>
                         </div>

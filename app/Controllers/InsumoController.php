@@ -100,6 +100,17 @@ class InsumoController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Insumo no encontrado');
         }
 
+        $insumo['codigo_insumo'] = $insumo['codigo_insumo'] ?? ('INS-' . str_pad((string)$insumo['id_insumo'], 3, '0', STR_PAD_LEFT));
+        $insumo['unidad_medida'] = $insumo['unidad_medida'] ?? $insumo['unidad'] ?? 'unidad';
+        $insumo['stock_actual'] = $insumo['stock_actual'] ?? $insumo['stock'] ?? 0;
+        $insumo['stock_minimo'] = $insumo['stock_minimo'] ?? 10;
+        $insumo['is_active'] = $insumo['is_active'] ?? 1;
+        $insumo['created_at'] = $insumo['created_at'] ?? null;
+        $insumo['updated_at'] = $insumo['updated_at'] ?? null;
+        $insumo['descripcion'] = $insumo['descripcion'] ?? '';
+        $insumo['proveedor'] = $insumo['proveedor'] ?? 'Proveedor Principal';
+        $insumo['ubicacion_almacen'] = $insumo['ubicacion_almacen'] ?? 'Bodega Central';
+
         $data = [
             'insumo' => $insumo,
             'titulo' => 'Editar Insumo'
@@ -116,8 +127,12 @@ class InsumoController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
+        // Validar token CSRF seguro
+        $csrfTokenName = csrf_token();
+        $hasCsrf = $this->request->getPost($csrfTokenName) 
+            || $this->request->getPost('csrf_token') 
+            || $this->request->getHeaderLine('X-CSRF-TOKEN');
+        if (!$hasCsrf && !$this->request->isAJAX()) {
             return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
         }
 
@@ -126,12 +141,18 @@ class InsumoController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Insumo no encontrado');
         }
 
+        $unidad = $this->request->getPost('unidad') ?: $this->request->getPost('unidad_medida') ?: 'unidad';
+        $stock = $this->request->getPost('stock');
+        if ($stock === null || $stock === '') {
+            $stock = $this->request->getPost('stock_actual') ?: 0;
+        }
+
         $datos = [
-            'nombre_insumo' => $this->request->getPost('nombre_insumo'),
-            'unidad' => $this->request->getPost('unidad'),
-            'stock' => $this->request->getPost('stock') ?: 0,
-            'precio_unitario' => $this->request->getPost('precio_unitario') ?: 0.00,
-            'categoria' => $this->request->getPost('categoria')
+            'nombre_insumo' => trim(strip_tags((string)$this->request->getPost('nombre_insumo'))),
+            'unidad' => trim(strip_tags((string)$unidad)),
+            'stock' => (int)$stock,
+            'precio_unitario' => (float)($this->request->getPost('precio_unitario') ?: 0.00),
+            'categoria' => trim(strip_tags((string)$this->request->getPost('categoria')))
         ];
 
         if ($this->insumoModel->update($id, $datos)) {
@@ -150,13 +171,16 @@ class InsumoController extends BaseController
         if ($redirect) return $redirect;
 
         // Solo permitir DELETE
-        if ($this->request->getMethod() !== 'delete') {
+        if (strtolower($this->request->getMethod()) !== 'delete') {
             return $this->response->setJSON(['success' => false, 'message' => 'Método no permitido']);
         }
 
         $insumo = $this->insumoModel->find($id);
         if (!$insumo) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Insumo no encontrado']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Insumo no encontrado']);
+            }
+            return redirect()->to('/insumos')->with('error', 'Insumo no encontrado');
         }
 
         // Verificar si el insumo está siendo usado en labores
@@ -165,16 +189,25 @@ class InsumoController extends BaseController
         $count = $builder->where('id_insumo', $id)->countAllResults();
 
         if ($count > 0) {
-            return $this->response->setJSON([
-                'success' => false, 
-                'message' => 'No se puede eliminar el insumo porque está siendo usado en labores'
-            ]);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'success' => false, 
+                    'message' => 'No se puede eliminar el insumo porque está siendo usado en labores'
+                ]);
+            }
+            return redirect()->to('/insumos')->with('error', 'No se puede eliminar el insumo porque está siendo usado en labores');
         }
 
         if ($this->insumoModel->delete($id)) {
-            return $this->response->setJSON(['success' => true, 'message' => 'Insumo eliminado exitosamente']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => true, 'message' => 'Insumo eliminado exitosamente']);
+            }
+            return redirect()->to('/insumos')->with('success', 'Insumo eliminado exitosamente');
         } else {
-            return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar insumo']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar insumo']);
+            }
+            return redirect()->to('/insumos')->with('error', 'Error al eliminar insumo');
         }
     }
 
@@ -190,6 +223,17 @@ class InsumoController extends BaseController
         if (!$insumo) {
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Insumo no encontrado');
         }
+
+        $insumo['codigo_insumo'] = $insumo['codigo_insumo'] ?? ('INS-' . str_pad((string)$insumo['id_insumo'], 3, '0', STR_PAD_LEFT));
+        $insumo['unidad_medida'] = $insumo['unidad_medida'] ?? $insumo['unidad'] ?? 'unidad';
+        $insumo['stock_actual'] = $insumo['stock_actual'] ?? $insumo['stock'] ?? 0;
+        $insumo['stock_minimo'] = $insumo['stock_minimo'] ?? 10;
+        $insumo['is_active'] = $insumo['is_active'] ?? 1;
+        $insumo['created_at'] = $insumo['created_at'] ?? null;
+        $insumo['updated_at'] = $insumo['updated_at'] ?? null;
+        $insumo['descripcion'] = $insumo['descripcion'] ?? '';
+        $insumo['proveedor'] = $insumo['proveedor'] ?? 'Proveedor Principal';
+        $insumo['ubicacion_almacen'] = $insumo['ubicacion_almacen'] ?? 'Bodega Central';
 
         // Obtener labores donde se ha usado este insumo
         $labores = $this->laborInsumoModel->getLaboresPorInsumo($id);

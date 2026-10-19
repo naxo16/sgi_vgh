@@ -63,19 +63,21 @@ A diferencia de plantillas convencionales que sufren de desbordamiento lateral, 
 
 ## 🧪 5. Pruebas Automatizadas y Aseguramiento de Calidad (QA)
 
-El sistema cuenta con una suite de pruebas automatizadas ejecutada a través de **PHPUnit 10.5+**:
+El sistema cuenta con una suite de pruebas automatizadas multinivel ejecutada a través de **PHPUnit 10.5+** (71 tests, 366 aserciones, 100% éxito):
 
 ### Ejecución de la Suite de Pruebas:
 ```powershell
-# Ejecución estándar de la suite de pruebas
+# Ejecución estándar de la suite completa
 .\vendor\bin\phpunit --no-coverage
 ```
 
-### Calidad de Bitácoras (`writable/logs/`):
-El sistema se encuentra certificado bajo la **Política de Cero Logs**:
-- `0 registros CRITICAL`
-- `0 registros ERROR`
-- `0 registros WARNING` (cero avisos de deprecación en PHP 8.4)
+### Métricas de Certificación:
+- **Pruebas Automatizadas:** 71 test suites / 366 assertions ejecutadas exitosamente.
+- **Cobertura Funcional:** Validación de todos los controladores (`Home`, `Personal`, `Labor`, `Sector`, `Insumo`, `Usuario`), vistas (`index`, `crear`, `ver`, `editar`), acciones de borrado bimodal, protección CSRF y filtros de seguridad.
+- **Calidad de Bitácoras (`writable/logs/`):**
+  - `0 registros CRITICAL`
+  - `0 registros ERROR`
+  - `0 registros WARNING` (cero avisos de deprecación en PHP 8.4)
 
 ---
 

@@ -222,7 +222,7 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Fecha de Creación:</label>
                                     <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($sector['created_at'])) ?>
+                                        <?= !empty($sector['created_at']) ? date('d/m/Y H:i:s', strtotime($sector['created_at'])) : '<span class="text-muted">No registrada</span>' ?>
                                     </p>
                                 </div>
                             </div>
@@ -230,7 +230,7 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Última Actualización:</label>
                                     <p class="form-control-plaintext">
-                                        <?= date('d/m/Y H:i:s', strtotime($sector['updated_at'])) ?>
+                                        <?= !empty($sector['updated_at']) ? date('d/m/Y H:i:s', strtotime($sector['updated_at'])) : '<span class="text-muted">No registrada</span>' ?>
                                     </p>
                                 </div>
                             </div>
@@ -358,27 +358,24 @@ function confirmarEliminacion() {
     mensaje += 'Esta acción no se puede deshacer.';
     
     if (confirm(mensaje)) {
-        // Crear formulario para enviar DELETE
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '<?= base_url('/sectores/eliminar/' . $sector['id_sector']) ?>';
-        
-        // Agregar token CSRF
-        const csrfToken = document.createElement('input');
-        csrfToken.type = 'hidden';
-        csrfToken.name = '<?= csrf_token() ?>';
-        csrfToken.value = '<?= csrf_hash() ?>';
-        form.appendChild(csrfToken);
-        
-        // Agregar método DELETE
-        const methodField = document.createElement('input');
-        methodField.type = 'hidden';
-        methodField.name = '_method';
-        methodField.value = 'DELETE';
-        form.appendChild(methodField);
-        
-        document.body.appendChild(form);
-        form.submit();
+        $.ajax({
+            url: '<?= base_url('/sectores/eliminar/' . $sector['id_sector']) ?>',
+            type: 'DELETE',
+            dataType: 'json',
+            success: function(response) {
+                if (response && response.success) {
+                    showAlert(response.message || 'Sector eliminado exitosamente', 'success');
+                    setTimeout(() => {
+                        window.location.href = '<?= base_url('/sectores') ?>';
+                    }, 1200);
+                } else {
+                    showAlert((response && response.message) ? response.message : 'Error al eliminar sector', 'error');
+                }
+            },
+            error: function(xhr) {
+                showAlert('Error al procesar la solicitud en el servidor', 'error');
+            }
+        });
     }
 }
 

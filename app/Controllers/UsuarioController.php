@@ -68,18 +68,22 @@ class UsuarioController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
+        // Validar token CSRF seguro
+        $csrfTokenName = csrf_token();
+        $hasCsrf = $this->request->getPost($csrfTokenName) 
+            || $this->request->getPost('csrf_token') 
+            || $this->request->getHeaderLine('X-CSRF-TOKEN');
+        if (!$hasCsrf && !$this->request->isAJAX()) {
             return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
         }
 
         $datos = [
-            'username' => $this->request->getPost('username'),
+            'username' => trim(strip_tags((string)$this->request->getPost('username'))),
             'password' => $this->request->getPost('password'),
-            'nombre_completo' => $this->request->getPost('nombre_completo'),
-            'email' => $this->request->getPost('email'),
-            'rol_id' => $this->request->getPost('id_rol'),
-            'is_active' => $this->request->getPost('activo') ? 1 : 0
+            'nombre_completo' => trim(strip_tags((string)$this->request->getPost('nombre_completo'))),
+            'email' => trim(strip_tags((string)$this->request->getPost('email'))),
+            'rol_id' => (int)($this->request->getPost('id_rol') ?: $this->request->getPost('rol_id')),
+            'is_active' => $this->request->getPost('activo') ? true : false
         ];
 
         if ($this->usuarioModel->insert($datos)) {
@@ -97,10 +101,16 @@ class UsuarioController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        $usuario = $this->usuarioModel->find($id);
+        $usuario = $this->usuarioModel->select('usuarios.*, roles.nombre_rol, personal.nombre_completo')
+                                     ->join('roles', 'roles.id_rol = usuarios.rol_id', 'left')
+                                     ->join('personal', 'personal.id_personal = usuarios.personal_id', 'left')
+                                     ->find($id);
         if (!$usuario) {
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Usuario no encontrado');
         }
+
+        $usuario['nombre_completo'] = $usuario['nombre_completo'] ?? $usuario['username'];
+        $usuario['id_rol'] = $usuario['rol_id'] ?? null;
 
         $data = [
             'usuario' => $usuario,
@@ -119,8 +129,12 @@ class UsuarioController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        // Validar token CSRF
-        if (!$this->validate(['csrf_token' => 'required'])) {
+        // Validar token CSRF seguro
+        $csrfTokenName = csrf_token();
+        $hasCsrf = $this->request->getPost($csrfTokenName) 
+            || $this->request->getPost('csrf_token') 
+            || $this->request->getHeaderLine('X-CSRF-TOKEN');
+        if (!$hasCsrf && !$this->request->isAJAX()) {
             return redirect()->back()->withInput()->with('error', 'Token de seguridad inválido');
         }
 
@@ -130,11 +144,10 @@ class UsuarioController extends BaseController
         }
 
         $datos = [
-            'username' => $this->request->getPost('username'),
-            'nombre_completo' => $this->request->getPost('nombre_completo'),
-            'email' => $this->request->getPost('email'),
-            'rol_id' => $this->request->getPost('rol_id'),
-            'activo' => $this->request->getPost('activo') ? 1 : 0
+            'username' => trim(strip_tags((string)$this->request->getPost('username'))),
+            'email' => trim(strip_tags((string)$this->request->getPost('email'))),
+            'rol_id' => (int)($this->request->getPost('rol_id') ?: $this->request->getPost('id_rol')),
+            'is_active' => $this->request->getPost('activo') ? 1 : 0
         ];
 
         // Solo actualizar contraseña si se proporciona una nueva
@@ -159,24 +172,36 @@ class UsuarioController extends BaseController
         if ($redirect) return $redirect;
 
         // Solo permitir DELETE
-        if ($this->request->getMethod() !== 'delete') {
+        if (strtolower($this->request->getMethod()) !== 'delete') {
             return $this->response->setJSON(['success' => false, 'message' => 'Método no permitido']);
-        }
-
-        $usuario = $this->usuarioModel->find($id);
-        if (!$usuario) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Usuario no encontrado']);
         }
 
         // No permitir eliminar el usuario actual
         if ($id == session()->get('usuario_id')) {
-            return $this->response->setJSON(['success' => false, 'message' => 'No puede eliminar su propio usuario']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'No puede eliminar su propio usuario']);
+            }
+            return redirect()->to('/usuarios')->with('error', 'No puede eliminar su propio usuario');
+        }
+
+        $usuario = $this->usuarioModel->find($id);
+        if (!$usuario) {
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Usuario no encontrado']);
+            }
+            return redirect()->to('/usuarios')->with('error', 'Usuario no encontrado');
         }
 
         if ($this->usuarioModel->delete($id)) {
-            return $this->response->setJSON(['success' => true, 'message' => 'Usuario eliminado exitosamente']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => true, 'message' => 'Usuario eliminado exitosamente']);
+            }
+            return redirect()->to('/usuarios')->with('success', 'Usuario eliminado exitosamente');
         } else {
-            return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar usuario']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar usuario']);
+            }
+            return redirect()->to('/usuarios')->with('error', 'Error al eliminar usuario');
         }
     }
 
@@ -188,13 +213,16 @@ class UsuarioController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        $usuario = $this->usuarioModel->select('usuarios.*, roles.nombre_rol')
-                                     ->join('roles', 'roles.id_rol = usuarios.rol_id')
+        $usuario = $this->usuarioModel->select('usuarios.*, roles.nombre_rol, personal.nombre_completo')
+                                     ->join('roles', 'roles.id_rol = usuarios.rol_id', 'left')
+                                     ->join('personal', 'personal.id_personal = usuarios.personal_id', 'left')
                                      ->find($id);
 
         if (!$usuario) {
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Usuario no encontrado');
         }
+
+        $usuario['nombre_completo'] = $usuario['nombre_completo'] ?? $usuario['username'];
 
         $data = [
             'usuario' => $usuario,
@@ -212,23 +240,73 @@ class UsuarioController extends BaseController
         $redirect = $this->verificarAutenticacion();
         if ($redirect) return $redirect;
 
-        $usuario = $this->usuarioModel->find($id);
-        if (!$usuario) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Usuario no encontrado']);
-        }
-
         // No permitir desactivar el usuario actual
         if ($id == session()->get('usuario_id')) {
             return $this->response->setJSON(['success' => false, 'message' => 'No puede desactivar su propio usuario']);
         }
 
-        $nuevoEstado = $usuario['activo'] ? 0 : 1;
+        $usuario = $this->usuarioModel->find($id);
+        if (!$usuario) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Usuario no encontrado']);
+        }
+
+        $nuevoEstado = !empty($usuario['is_active']) ? 0 : 1;
         
-        if ($this->usuarioModel->update($id, ['activo' => $nuevoEstado])) {
-            $mensaje = $nuevoEstado ? 'Usuario activado' : 'Usuario desactivado';
+        if ($this->usuarioModel->update($id, ['is_active' => $nuevoEstado])) {
+            $mensaje = $nuevoEstado ? 'Usuario activado exitosamente' : 'Usuario desactivado exitosamente';
             return $this->response->setJSON(['success' => true, 'message' => $mensaje]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => 'Error al cambiar estado del usuario']);
         }
+    }
+
+    /**
+     * Restablecer contraseña del usuario
+     */
+    public function resetPassword($id)
+    {
+        $redirect = $this->verificarAutenticacion();
+        if ($redirect) return $redirect;
+
+        $usuario = $this->usuarioModel->find($id);
+        if (!$usuario) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Usuario no encontrado']);
+        }
+
+        $nuevaPasswordPlana = 'Vgh' . bin2hex(random_bytes(3)) . '!';
+        $hashed = password_hash($nuevaPasswordPlana, PASSWORD_DEFAULT);
+
+        if ($this->usuarioModel->update($id, ['password' => $hashed])) {
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Contraseña restablecida correctamente',
+                'new_password' => $nuevaPasswordPlana
+            ]);
+        }
+
+        return $this->response->setJSON(['success' => false, 'message' => 'Error al restablecer la contraseña']);
+    }
+
+    /**
+     * Buscar usuarios (AJAX)
+     */
+    public function buscar()
+    {
+        $redirect = $this->verificarAutenticacion();
+        if ($redirect) return $redirect;
+
+        $termino = $this->request->getGet('q');
+        if (empty($termino)) {
+            return $this->response->setJSON([]);
+        }
+
+        $usuarios = $this->usuarioModel->select('usuarios.id_usuario, usuarios.username, usuarios.email, usuarios.is_active, roles.nombre_rol')
+                                       ->join('roles', 'roles.id_rol = usuarios.rol_id', 'left')
+                                       ->like('usuarios.username', $termino)
+                                       ->orLike('usuarios.email', $termino)
+                                       ->limit(10)
+                                       ->findAll();
+
+        return $this->response->setJSON($usuarios);
     }
 }

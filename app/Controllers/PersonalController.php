@@ -196,9 +196,15 @@ class PersonalController extends BaseController
         }
 
         if ($this->personalModel->delete($id)) {
-            return $this->response->setJSON(['success' => true, 'message' => 'Personal eliminado exitosamente']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => true, 'message' => 'Personal eliminado exitosamente']);
+            }
+            return redirect()->to('/personal')->with('success', 'Personal eliminado exitosamente');
         } else {
-            return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar personal']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar personal']);
+            }
+            return redirect()->to('/personal')->with('error', 'Error al eliminar personal');
         }
     }
 

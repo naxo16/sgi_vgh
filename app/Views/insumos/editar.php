@@ -249,7 +249,7 @@
                                     <div class="mb-3">
                                         <label class="form-label fw-bold">Fecha de Creación:</label>
                                         <p class="form-control-plaintext">
-                                            <?= date('d/m/Y H:i:s', strtotime($insumo['created_at'])) ?>
+                                            <?= !empty($insumo['created_at']) ? date('d/m/Y H:i:s', strtotime($insumo['created_at'])) : '<span class="text-muted">No registrada</span>' ?>
                                         </p>
                                     </div>
                                 </div>
@@ -257,7 +257,7 @@
                                     <div class="mb-3">
                                         <label class="form-label fw-bold">Última Actualización:</label>
                                         <p class="form-control-plaintext">
-                                            <?= date('d/m/Y H:i:s', strtotime($insumo['updated_at'])) ?>
+                                            <?= !empty($insumo['updated_at']) ? date('d/m/Y H:i:s', strtotime($insumo['updated_at'])) : '<span class="text-muted">No registrada</span>' ?>
                                         </p>
                                     </div>
                                 </div>
@@ -565,27 +565,24 @@ function confirmarEliminacion() {
     mensaje += 'Esta acción no se puede deshacer.';
     
     if (confirm(mensaje)) {
-        // Crear formulario para enviar DELETE
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '<?= base_url('/insumos/eliminar/' . $insumo['id_insumo']) ?>';
-        
-        // Agregar token CSRF
-        const csrfToken = document.createElement('input');
-        csrfToken.type = 'hidden';
-        csrfToken.name = '<?= csrf_token() ?>';
-        csrfToken.value = '<?= csrf_hash() ?>';
-        form.appendChild(csrfToken);
-        
-        // Agregar método DELETE
-        const methodField = document.createElement('input');
-        methodField.type = 'hidden';
-        methodField.name = '_method';
-        methodField.value = 'DELETE';
-        form.appendChild(methodField);
-        
-        document.body.appendChild(form);
-        form.submit();
+        $.ajax({
+            url: '<?= base_url('/insumos/eliminar/' . $insumo['id_insumo']) ?>',
+            type: 'DELETE',
+            dataType: 'json',
+            success: function(response) {
+                if (response && response.success) {
+                    mostrarAlerta(response.message || 'Insumo eliminado exitosamente', 'success');
+                    setTimeout(() => {
+                        window.location.href = '<?= base_url('/insumos') ?>';
+                    }, 1200);
+                } else {
+                    mostrarAlerta((response && response.message) ? response.message : 'Error al eliminar insumo', 'error');
+                }
+            },
+            error: function(xhr) {
+                mostrarAlerta('Error al procesar la solicitud en el servidor', 'error');
+            }
+        });
     }
 }
 

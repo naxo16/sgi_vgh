@@ -2094,3 +2094,654 @@ button, input, select, textarea {
   color: var(--vgh-text-muted);
   font-weight: 700;
 }
+
+/* ==============================================================================
+   6. SISTEMA DE FORMULARIOS, CARDS, GRID Y COMPONENTES VITIVINÍCOLAS (COMPATIBILIDAD BEM)
+   ============================================================================== */
+
+/* Tarjetas de Registro / Formularios / Detalles (.card) */
+.card {
+  background: var(--vgh-bg-card);
+  border: 1px solid var(--vgh-border-color);
+  border-radius: var(--vgh-radius-lg);
+  box-shadow: var(--vgh-shadow-md);
+  margin-bottom: 2.8rem;
+  overflow: hidden;
+  transition: var(--vgh-transition);
+}
+
+.card:hover {
+  box-shadow: var(--vgh-shadow-lg);
+}
+
+.card-header {
+  padding: 2rem 2.4rem;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--vgh-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.card-title {
+  font-family: var(--vgh-font-serif);
+  font-size: 2.16rem;
+  font-weight: 700;
+  color: var(--vgh-wine-primary);
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.card-title i {
+  color: var(--vgh-gold-primary);
+}
+
+.card-body {
+  padding: 2.4rem;
+  color: var(--vgh-text-main);
+}
+
+.card-footer {
+  padding: 1.6rem 2.4rem;
+  background: #FAFAFA;
+  border-top: 1px solid var(--vgh-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.2rem;
+}
+
+/* Grid System Responsive Fluido */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -1.2rem;
+  margin-left: -1.2rem;
+  row-gap: 1.6rem;
+}
+
+[class*="col-"], .col {
+  position: relative;
+  width: 100%;
+  padding-right: 1.2rem;
+  padding-left: 1.2rem;
+  min-height: 1px;
+}
+
+.col-12 { flex: 0 0 100%; max-width: 100%; }
+
+@media (min-width: 576px) {
+  .col-sm-6 { flex: 0 0 50%; max-width: 50%; }
+  .col-sm-12 { flex: 0 0 100%; max-width: 100%; }
+}
+
+@media (min-width: 768px) {
+  .col-md-3 { flex: 0 0 25%; max-width: 25%; }
+  .col-md-4 { flex: 0 0 33.333333%; max-width: 33.333333%; }
+  .col-md-5 { flex: 0 0 41.666667%; max-width: 41.666667%; }
+  .col-md-6 { flex: 0 0 50%; max-width: 50%; }
+  .col-md-7 { flex: 0 0 58.333333%; max-width: 58.333333%; }
+  .col-md-8 { flex: 0 0 66.666667%; max-width: 66.666667%; }
+  .col-md-12 { flex: 0 0 100%; max-width: 100%; }
+}
+
+@media (min-width: 992px) {
+  .col-lg-3 { flex: 0 0 25%; max-width: 25%; }
+  .col-lg-4 { flex: 0 0 33.333333%; max-width: 33.333333%; }
+  .col-lg-6 { flex: 0 0 50%; max-width: 50%; }
+  .col-lg-8 { flex: 0 0 66.666667%; max-width: 66.666667%; }
+  .col-lg-9 { flex: 0 0 75%; max-width: 75%; }
+  .col-lg-10 { flex: 0 0 83.333333%; max-width: 83.333333%; }
+  .col-lg-12 { flex: 0 0 100%; max-width: 100%; }
+}
+
+/* Alineaciones y Flexbox Helpers */
+.justify-content-center { justify-content: center !important; }
+.justify-content-between { justify-content: space-between !important; }
+.justify-content-end { justify-content: flex-end !important; }
+.justify-content-start { justify-content: flex-start !important; }
+.align-items-center { align-items: center !important; }
+.align-items-start { align-items: flex-start !important; }
+.align-items-end { align-items: flex-end !important; }
+.d-flex { display: flex !important; }
+.d-inline-flex { display: inline-flex !important; }
+.d-none { display: none !important; }
+.d-block { display: block !important; }
+.flex-column { flex-direction: column !important; }
+.flex-row { flex-direction: row !important; }
+.flex-wrap { flex-wrap: wrap !important; }
+.gap-1 { gap: 0.6rem !important; }
+.gap-2 { gap: 1.2rem !important; }
+.gap-3 { gap: 1.8rem !important; }
+.gap-4 { gap: 2.4rem !important; }
+
+/* Controles de Formulario (.form-label, .form-control, .form-select) */
+.form-label {
+  display: inline-block;
+  font-size: 1.44rem;
+  font-weight: 600;
+  color: var(--vgh-text-main);
+  margin-bottom: 0.64rem;
+}
+
+.form-label i {
+  color: var(--vgh-wine-primary);
+  margin-right: 0.4rem;
+}
+
+.form-control,
+.form-select {
+  display: block;
+  width: 100%;
+  height: 4.4rem;
+  padding: 0.96rem 1.6rem;
+  font-family: var(--vgh-font-sans);
+  font-size: 1.48rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--vgh-text-main);
+  background-color: #FFFFFF;
+  background-clip: padding-box;
+  border: 1px solid var(--vgh-border-color);
+  border-radius: var(--vgh-radius-sm);
+  transition: var(--vgh-transition);
+  box-shadow: var(--vgh-shadow-sm);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 9.6rem;
+  resize: vertical;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--vgh-wine-primary);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(92, 29, 36, 0.15);
+  background-color: #FFFFFF;
+}
+
+.form-control::placeholder {
+  color: var(--vgh-text-light);
+  opacity: 1;
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: #F7F5F2;
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+/* Select con Flecha Vitivinícola SVG Custom */
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235C1D24' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.4rem center;
+  background-size: 1.4rem;
+  padding-right: 3.8rem;
+  cursor: pointer;
+}
+
+/* Input Groups (.input-group) */
+.input-group {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 100%;
+}
+
+.input-group > .form-control,
+.input-group > .form-select {
+  position: relative;
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+
+.input-group-text {
+  display: flex;
+  align-items: center;
+  padding: 0.96rem 1.44rem;
+  font-size: 1.44rem;
+  font-weight: 600;
+  color: var(--vgh-wine-primary);
+  text-align: center;
+  white-space: nowrap;
+  background-color: #F7F5F2;
+  border: 1px solid var(--vgh-border-color);
+  user-select: none;
+}
+
+.input-group > .input-group-text:first-child {
+  border-top-left-radius: var(--vgh-radius-sm);
+  border-bottom-left-radius: var(--vgh-radius-sm);
+  border-right: none;
+}
+
+.input-group > .form-control:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.input-group > .form-control:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.input-group > .input-group-text:last-child {
+  border-top-right-radius: var(--vgh-radius-sm);
+  border-bottom-right-radius: var(--vgh-radius-sm);
+  border-left: none;
+}
+
+/* Checkbox & Radios (.form-check) */
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.96rem;
+  margin-bottom: 0.8rem;
+  cursor: pointer;
+}
+
+.form-check-input {
+  width: 1.84rem;
+  height: 1.84rem;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--vgh-wine-primary);
+  flex-shrink: 0;
+}
+
+.form-check-label {
+  font-size: 1.44rem;
+  color: var(--vgh-text-main);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Textos de Ayuda y Validación */
+.form-text {
+  margin-top: 0.52rem;
+  font-size: 1.25rem;
+  color: var(--vgh-text-muted);
+  line-height: 1.4;
+}
+
+.invalid-feedback {
+  display: none;
+  width: 100%;
+  margin-top: 0.48rem;
+  font-size: 1.28rem;
+  color: var(--vgh-red-primary);
+  font-weight: 500;
+}
+
+.valid-feedback {
+  display: none;
+  width: 100%;
+  margin-top: 0.48rem;
+  font-size: 1.28rem;
+  color: var(--vgh-green-primary);
+  font-weight: 500;
+}
+
+.was-validated :invalid ~ .invalid-feedback,
+.was-validated :invalid + .invalid-feedback,
+.is-invalid ~ .invalid-feedback,
+.is-invalid + .invalid-feedback {
+  display: block;
+}
+
+.was-validated .form-control:invalid,
+.form-control.is-invalid,
+.was-validated .form-select:invalid,
+.form-select.is-invalid {
+  border-color: var(--vgh-red-primary) !important;
+  box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.15) !important;
+}
+
+.was-validated .form-control:valid,
+.form-control.is-valid,
+.was-validated .form-select:valid,
+.form-select.is-valid {
+  border-color: var(--vgh-green-primary) !important;
+}
+
+/* Botones Vitivinícolas (.btn) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  font-family: var(--vgh-font-sans);
+  font-size: 1.44rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 1.04rem 2rem;
+  border-radius: var(--vgh-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--vgh-transition);
+  text-decoration: none !important;
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  box-shadow: var(--vgh-shadow-sm);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--vgh-wine-primary) 0%, var(--vgh-wine-dark) 100%);
+  color: #FFFFFF !important;
+  border-color: var(--vgh-wine-dark);
+  box-shadow: 0 2px 8px rgba(92, 29, 36, 0.28);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #72242D 0%, var(--vgh-wine-primary) 100%);
+  box-shadow: 0 4px 14px rgba(92, 29, 36, 0.38);
+}
+
+.btn-secondary {
+  background: #FFFFFF;
+  color: var(--vgh-text-main) !important;
+  border-color: var(--vgh-border-color);
+}
+
+.btn-secondary:hover {
+  background: #F7F5F2;
+  border-color: var(--vgh-text-muted);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, var(--vgh-green-primary) 0%, #1B5E20 100%);
+  color: #FFFFFF !important;
+  border-color: #1B5E20;
+  box-shadow: 0 2px 8px rgba(46, 125, 50, 0.25);
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #388E3C 0%, var(--vgh-green-primary) 100%);
+  box-shadow: 0 4px 14px rgba(46, 125, 50, 0.35);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--vgh-red-primary) 0%, #B71C1C 100%);
+  color: #FFFFFF !important;
+  border-color: #B71C1C;
+  box-shadow: 0 2px 8px rgba(198, 40, 40, 0.25);
+}
+
+.btn-danger:hover {
+  background: linear-gradient(135deg, #D32F2F 0%, var(--vgh-red-primary) 100%);
+  box-shadow: 0 4px 14px rgba(198, 40, 40, 0.35);
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, var(--vgh-amber-primary) 0%, #B45309 100%);
+  color: #FFFFFF !important;
+  border-color: #B45309;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
+}
+
+.btn-warning:hover {
+  background: linear-gradient(135deg, #F59E0B 0%, var(--vgh-amber-primary) 100%);
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+}
+
+.btn-info {
+  background: linear-gradient(135deg, var(--vgh-blue-primary) 0%, #0D47A1 100%);
+  color: #FFFFFF !important;
+  border-color: #0D47A1;
+  box-shadow: 0 2px 8px rgba(21, 101, 192, 0.25);
+}
+
+.btn-info:hover {
+  background: linear-gradient(135deg, #1976D2 0%, var(--vgh-blue-primary) 100%);
+  box-shadow: 0 4px 14px rgba(21, 101, 192, 0.35);
+}
+
+/* Botones Outline */
+.btn-outline-primary {
+  background: transparent;
+  color: var(--vgh-wine-primary) !important;
+  border-color: var(--vgh-wine-primary);
+}
+.btn-outline-primary:hover {
+  background: var(--vgh-wine-primary);
+  color: #FFFFFF !important;
+}
+
+.btn-outline-secondary {
+  background: transparent;
+  color: var(--vgh-text-muted) !important;
+  border-color: var(--vgh-border-color);
+}
+.btn-outline-secondary:hover {
+  background: #F7F5F2;
+  color: var(--vgh-text-main) !important;
+}
+
+.btn-outline-success {
+  background: transparent;
+  color: var(--vgh-green-primary) !important;
+  border-color: var(--vgh-green-primary);
+}
+.btn-outline-success:hover {
+  background: var(--vgh-green-primary);
+  color: #FFFFFF !important;
+}
+
+.btn-outline-danger {
+  background: transparent;
+  color: var(--vgh-red-primary) !important;
+  border-color: var(--vgh-red-primary);
+}
+.btn-outline-danger:hover {
+  background: var(--vgh-red-primary);
+  color: #FFFFFF !important;
+}
+
+.btn-sm {
+  padding: 0.64rem 1.28rem;
+  font-size: 1.28rem;
+  border-radius: var(--vgh-radius-xs);
+}
+
+.btn-lg {
+  padding: 1.28rem 2.56rem;
+  font-size: 1.6rem;
+  border-radius: var(--vgh-radius-md);
+}
+
+.btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+/* Insignias (.badge) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.44rem 0.96rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: var(--vgh-radius-pill);
+  white-space: nowrap;
+}
+
+.bg-primary {
+  background-color: var(--vgh-wine-soft) !important;
+  color: var(--vgh-wine-primary) !important;
+  border: 1px solid rgba(92, 29, 36, 0.2);
+}
+
+.bg-secondary {
+  background-color: #F0EDE8 !important;
+  color: var(--vgh-text-main) !important;
+  border: 1px solid var(--vgh-border-color);
+}
+
+.bg-success {
+  background-color: rgba(46, 125, 50, 0.12) !important;
+  color: var(--vgh-green-primary) !important;
+  border: 1px solid rgba(46, 125, 50, 0.25);
+}
+
+.bg-danger {
+  background-color: var(--vgh-red-soft) !important;
+  color: var(--vgh-red-primary) !important;
+  border: 1px solid rgba(198, 40, 40, 0.25);
+}
+
+.bg-warning {
+  background-color: var(--vgh-amber-soft) !important;
+  color: var(--vgh-amber-primary) !important;
+  border: 1px solid rgba(217, 119, 6, 0.25);
+}
+
+.bg-info {
+  background-color: var(--vgh-blue-soft) !important;
+  color: var(--vgh-blue-primary) !important;
+  border: 1px solid rgba(21, 101, 192, 0.25);
+}
+
+/* Tablas en Vistas de Detalles / Ver (.table) */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.6rem;
+  font-size: 1.44rem;
+}
+
+.table th,
+.table td {
+  padding: 1.2rem 1.6rem;
+  vertical-align: middle;
+  border-top: 1px solid var(--vgh-border-light);
+}
+
+.table thead th {
+  background-color: #FAF8F5;
+  color: var(--vgh-wine-primary);
+  font-weight: 700;
+  font-size: 1.36rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 2px solid var(--vgh-border-color);
+}
+
+.table-borderless th,
+.table-borderless td {
+  border: 0 !important;
+}
+
+.table-bordered {
+  border: 1px solid var(--vgh-border-color);
+}
+
+.table-bordered th,
+.table-bordered td {
+  border: 1px solid var(--vgh-border-color);
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: rgba(92, 29, 36, 0.02);
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(92, 29, 36, 0.04);
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Utilidades de Espaciado y Tipografía */
+.mb-0 { margin-bottom: 0 !important; }
+.mb-1 { margin-bottom: 0.4rem !important; }
+.mb-2 { margin-bottom: 0.8rem !important; }
+.mb-3 { margin-bottom: 1.6rem !important; }
+.mb-4 { margin-bottom: 2.4rem !important; }
+.mb-5 { margin-bottom: 3.2rem !important; }
+
+.mt-0 { margin-top: 0 !important; }
+.mt-1 { margin-top: 0.4rem !important; }
+.mt-2 { margin-top: 0.8rem !important; }
+.mt-3 { margin-top: 1.6rem !important; }
+.mt-4 { margin-top: 2.4rem !important; }
+.mt-5 { margin-top: 3.2rem !important; }
+
+.me-1 { margin-right: 0.4rem !important; }
+.me-2 { margin-right: 0.8rem !important; }
+.me-3 { margin-right: 1.6rem !important; }
+.me-4 { margin-right: 2.4rem !important; }
+
+.ms-1 { margin-left: 0.4rem !important; }
+.ms-2 { margin-left: 0.8rem !important; }
+.ms-3 { margin-left: 1.6rem !important; }
+.ms-4 { margin-left: 2.4rem !important; }
+
+.p-0 { padding: 0 !important; }
+.p-2 { padding: 0.8rem !important; }
+.p-3 { padding: 1.6rem !important; }
+.p-4 { padding: 2.4rem !important; }
+
+.text-primary { color: var(--vgh-wine-primary) !important; }
+.text-secondary { color: var(--vgh-text-muted) !important; }
+.text-success { color: var(--vgh-green-primary) !important; }
+.text-danger { color: var(--vgh-red-primary) !important; }
+.text-warning { color: var(--vgh-amber-primary) !important; }
+.text-muted { color: var(--vgh-text-muted) !important; }
+.text-center { text-align: center !important; }
+.text-end { text-align: right !important; }
+.text-start { text-align: left !important; }
+
+.fw-bold { font-weight: 700 !important; }
+.small { font-size: 1.25rem !important; }
+.fs-6 { font-size: 1.36rem !important; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--vgh-border-light);
+  margin: 2.4rem 0;
+}
+
+.btn-close {
+  background: transparent;
+  border: 0;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--vgh-text-muted);
+  cursor: pointer;
+  padding: 0.4rem;
+  transition: var(--vgh-transition);
+}
+
+.btn-close:hover {
+  color: var(--vgh-wine-primary);
+  transform: scale(1.1);
+}

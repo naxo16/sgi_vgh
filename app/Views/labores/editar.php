@@ -231,7 +231,7 @@ $(document).ready(function() {
 });
 
 function cargarInsumos() {
-    $.get('/insumos/listar', function(data) {
+    $.get('<?= base_url('/insumos/listar') ?>', function(data) {
         if (data.success && data.data) {
             insumosDisponibles = data.data;
         }

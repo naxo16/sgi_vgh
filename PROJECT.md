@@ -32,15 +32,19 @@
 | 19 | Zero Log Errors & Warnings Verification | Verify `writable/logs/` remains 100% free of CRITICAL, ERROR, WARNING during test runs and full route navigation. | M-E2E | Survey T03 |
 | 20 | SDLC Governance & Engineering Standards | Author `estandares_ingenieria.md`, `manual_operaciones_mantenimiento.md`, `plan_recuperacion_desastres_rollback.md`, senior role profiles in `docs/celula_ti/`, and sync `context.md` + `README.md`. | M3 | Survey G01 |
 | 21 | Final Acceptance & Tier 5 Hardening | Execute 100% E2E test pass across all modules, followed by adversarial coverage hardening and integrity verification. | M-Final | Final Acceptance |
+| 22 | Pure CSS3 BEM Form & Card Design System | Unify vitivinícola styling for all module creation (`/crear`) and edition (`/editar`) forms in `dashboard.css`, eliminating unstyled HTML without Bootstrap. | M1/Frontend | Bugfix |
+| 23 | PHP 8.4 Nullable Audit Timestamp Immunity | Safe null-coalescing and `!empty()` checks for missing PostgreSQL `created_at`/`updated_at` across `personal`, `labores`, `sectores`, `insumos`, `usuarios`. | M1/Backend | Bugfix |
+| 24 | Bimodal AJAX Delete & Case-Insensitive Verif | Modernize `confirmarEliminacion` to AJAX with CSRF and toast redirection; dual-mode controllers (JSON/HTTP redirect); fix `strtolower($method) !== 'delete'`. | M1/M2 | Bugfix |
+| 25 | User Password Reset, Search & State | Implement `UsuarioController::resetPassword()`, `buscar()`, and align `is_active` boolean field across model, controller, and views. | M1/Backend | Bugfix |
 
 ## Milestones
 | # | Name | Scope | Dependencies | Status |
 |---|------|-------|-------------|--------|
-| M1 | Backend Functional Stabilization | Features 1–10: Schema fixes, CSRF controller validation, double-hash fix, Unicode regexes, PHP 8.4 null safety, missing routes. | None | IN_PROGRESS |
-| M2 | OWASP Top 10 & Transactional Kardex | Features 11–16: Global CSRF filter, AJAX token refresh, CSP/headers, XSS contextual escaping, PostgreSQL atomic stock deduction, CSS BEM login fix. | M1 | PLANNED |
+| M1 | Backend Functional Stabilization | Features 1–10, 22–25: Schema fixes, CSRF controller validation, double-hash fix, Unicode regexes, PHP 8.4 null safety, missing routes, form styles, AJAX delete. | None | DONE |
+| M2 | OWASP Top 10 & Transactional Kardex | Features 11–16: Global CSRF filter, AJAX token refresh, CSP/headers, XSS contextual escaping, PostgreSQL atomic stock deduction, CSS BEM login fix. | M1 | DONE |
 | M3 | SDLC Governance & Living Knowledge Base | Feature 20: Living docs in `docs/celula_ti/`, senior role definitions, engineering standards, maintenance manuals, rollback plans, `context.md` and `README.md` sync. | None | DONE |
-| M-E2E | E2E Testing Track (Tiers 1–4) | Features 17–19: PHPUnit runner configuration, comprehensive test suite covering all controllers, models, and critical flows; zero log errors verification; publish `TEST_READY.md`. | None | IN_PROGRESS |
-| M-Final | Final Acceptance & Tier 5 Hardening | Feature 21: Execute full test suite against stabilized codebase, verify 100% pass (0 failures, 0 errors, 0 log warnings), run Tier 5 adversarial verification and forensic audit. | M1, M2, M3, M-E2E | PLANNED |
+| M-E2E | E2E Testing Track (Tiers 1–4) | Features 17–19: PHPUnit runner configuration, comprehensive test suite covering all controllers, models, and critical flows; zero log errors verification. | None | DONE |
+| M-Final | Final Acceptance & Tier 5 Hardening | Feature 21: Full test suite execution against stabilized codebase (71 tests, 366 assertions, 100% pass, 0 log warnings/errors). | M1, M2, M3, M-E2E | DONE |
 
 ## Interface Contracts
 ### PersonalController ↔ Views & Usuarios

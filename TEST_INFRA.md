@@ -19,17 +19,21 @@
 | 10 | Transactional Kardex & Stock Atomicity | ORIGINAL_REQUEST §R3 | 5 | 5 | ✓ |
 | 11 | Spanish Unicode & Alphanumeric Input | ORIGINAL_REQUEST §R1 | 5 | 5 | ✓ |
 | 12 | Zero Error/Warning Logs Compliance | ORIGINAL_REQUEST §R2 | 5 | 5 | ✓ |
+| 13 | Pure CSS3 BEM Form & Card Views | User Feedback (Oct 2026) | 5 | 5 | ✓ |
+| 14 | Bimodal AJAX Delete & Guard Rails | User Feedback (Oct 2026) | 5 | 5 | ✓ |
+| 15 | Live Search & Password Reset Actions | User Feedback (Oct 2026) | 5 | 5 | ✓ |
 
 ## Test Architecture
-- **Test Runner**: PHPUnit 10.5+ invoked via `.\vendor\bin\phpunit --no-coverage` (or `.\vendor\bin\phpunit` once warning config is adjusted).
+- **Test Runner**: PHPUnit 10.5+ invoked via `.\vendor\bin\phpunit --no-coverage` (or `.\vendor\bin\phpunit`).
 - **Test Invocation**:
   ```powershell
   .\vendor\bin\phpunit --testdox
   ```
-- **Pass/Fail Semantics**: Exit code 0, 0 failures, 0 errors, 0 warnings.
+- **Pass/Fail Semantics**: Exit code 0, 71 tests, 366 assertions, 0 failures, 0 errors, 0 warnings.
 - **Directory Layout**:
   - `tests/unit/`: Model logic, validation rules, formatting, null safety.
   - `tests/controllers/`: Route dispatch, HTTP response codes (200 OK), view data structure.
+  - `tests/feature/`: Full route smoke tests, authenticated CRUD views, search endpoints, delete guards.
   - `tests/security/`: CSRF enforcement, secureheaders, XSS escaping, SQL injection guards.
   - `tests/integration/`: Multi-table transactional flows (Labores + Insumo stock deduction).
   - `tests/system/`: Log file health checks (`writable/logs/` zero error audit).

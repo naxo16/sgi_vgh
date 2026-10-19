@@ -66,7 +66,7 @@
                                     <?php if (!empty($roles)): ?>
                                         <?php foreach ($roles as $rol): ?>
                                             <option value="<?= $rol['id_rol'] ?>" 
-                                                    <?= $rol['id_rol'] == $usuario['id_rol'] ? 'selected' : '' ?>>
+                                                    <?= $rol['id_rol'] == ($usuario['rol_id'] ?? $usuario['id_rol'] ?? '') ? 'selected' : '' ?>>
                                                 <?= sanitize_output($rol['nombre_rol']) ?>
                                             </option>
                                         <?php endforeach; ?>

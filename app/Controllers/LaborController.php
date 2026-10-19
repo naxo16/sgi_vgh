@@ -338,13 +338,22 @@ class LaborController extends BaseController
 
         $labor = $this->laborModel->find($id);
         if (!$labor) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Labor no encontrada']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Labor no encontrada']);
+            }
+            return redirect()->to('/labores')->with('error', 'Labor no encontrada');
         }
 
         if ($this->laborModel->delete($id)) {
-            return $this->response->setJSON(['success' => true, 'message' => 'Labor eliminada exitosamente']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => true, 'message' => 'Labor eliminada exitosamente']);
+            }
+            return redirect()->to('/labores')->with('success', 'Labor eliminada exitosamente');
         } else {
-            return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar labor']);
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Error al eliminar labor']);
+            }
+            return redirect()->to('/labores')->with('error', 'Error al eliminar labor');
         }
     }
 

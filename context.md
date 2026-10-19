@@ -2,7 +2,7 @@
 
 > Documento de contexto técnico, arquitectónico y operativo del sistema.  
 > **Fecha de actualización:** Octubre 2026  
-> **Versión:** 2.2.0 (Estabilización Integral Backend PHP 8.4 + Hardening OWASP Top 10 + Kardex Transaccional ACID PostgreSQL + Suite Multi-Tier PHPUnit + Gobernanza SDLC Célula TI)
+> **Versión:** 2.3.0 (Estabilización Integral Backend PHP 8.4 + Suite BEM Formularios/Detalles + Hardening OWASP Top 10 + Kardex Transaccional ACID PostgreSQL + Suite Multi-Tier 71 Pruebas PHPUnit + Gobernanza SDLC Célula TI)
 
 ---
 
@@ -97,8 +97,8 @@
 - **Paginación Uniforme a 50 Registros:** Paginación de alta densidad en Trabajadores, Cuaderno de Campo, Sectores, Insumos y Usuarios.
 
 ### 3.4. Infraestructura de Pruebas Automatizadas (PHPUnit) y Cero Logs
-- **Suite Multi-Tier:** Pruebas estructuradas para validar funcionalidad de rutas, validaciones de modelos, casos límite agronómicos, defensividad OWASP y transaccionalidad de inventario.
-- **Ejecución Estándar:** `.\vendor\bin\phpunit --no-coverage` ejecutando con 100% de éxito.
+- **Suite Multi-Tier:** 71 pruebas automatizadas y 366 aserciones que validan controladores, modelos, casos límite agronómicos, filtros OWASP CSRF/CSP, acciones de usuario y transaccionalidad de inventario.
+- **Ejecución Estándar:** `.\vendor\bin\phpunit --no-coverage` ejecutando con 100% de éxito (71 tests, 366 assertions, 0 failures, 0 errors).
 - **Política de Cero Logs:** El directorio `writable/logs/` se mantiene verificado sin registros `CRITICAL`, `ERROR` ni `WARNING`.
 
 ### 3.5. Base de Conocimientos Viva (Living SDLC Knowledge Base)
@@ -113,6 +113,20 @@
   * **Manual de Operaciones y Mantenimiento:** [`docs/celula_ti/manual_operaciones_mantenimiento.md`](docs/celula_ti/manual_operaciones_mantenimiento.md) (Apache 2.4, Spark, respaldos `pg_dump`/`pg_restore`, crons, rotación de logs, tuning de índices).
   * **Plan de Recuperación ante Desastres y Rollback:** [`docs/celula_ti/plan_recuperacion_desastres_rollback.md`](docs/celula_ti/plan_recuperacion_desastres_rollback.md) (Escenarios A-D, rollback de código y BD, script de sincronización de secuencias, matriz de SLA).
   * **Políticas de Calidad y Ciclo de Vida SDLC:** [`docs/celula_ti/politicas_calidad_sdlc.md`](docs/celula_ti/politicas_calidad_sdlc.md) (Fases SSDLC, Definition of Ready DoR, Definition of Done DoD, matriz de revisión por pares).
+
+### 3.6. Armonización Integral de Formularios, Acciones y Vistas (Ver, Editar, Eliminar)
+- **Suite de Formularios BEM en CSS3 Puro:**
+  - Se añadieron estilos nativos en `public/assets/css/dashboard.css` para todas las vistas de creación (`/crear`) y edición (`/editar`), incorporando el layout card vitivinícola, grids responsivos, controles de formulario, inputs flotantes y badges, preservando el reset universal 62.5% sin depender de hojas externas de Bootstrap.
+- **Resiliencia ante Marcas de Auditoría Ausentes en PHP 8.4:**
+  - Dado que las tablas en PostgreSQL (`personal`, `labores`, `sectores`, `insumos`) no cuentan con columnas `created_at` ni `updated_at`, se implementó coalescencia defensiva y verificación `!empty()` en todas las vistas de detalle (`ver.php`) y edición (`editar.php`), eliminando las excepciones `Undefined array key` y deprecaciones de `strtotime(null)`.
+- **Modernización Asíncrona de Eliminación (Acción "Eliminar"):**
+  - Reemplazo del submit de formularios POST tradicionales con `_method: DELETE` por llamadas AJAX asíncronas (`$.ajax` con cabecera `X-CSRF-TOKEN`), mostrando notificaciones toast amigables y redirigiendo a la lista principal (`index`) al completar la eliminación.
+  - Soporte bimodal en todos los controladores (`PersonalController`, `LaborController`, `SectorController`, `InsumoController`, `UsuarioController`): respuesta JSON si es AJAX, y redirección con mensaje flash (`with('success')`/`with('error')`) si es petición HTTP tradicional.
+- **Normalización de Métodos HTTP y Endpoints de Usuarios:**
+  - Corrección de verificación de método HTTP case-insensitive (`strtolower($this->request->getMethod()) !== 'delete'`) en `InsumoController` y `UsuarioController`.
+  - Implementación de `resetPassword($id)` con generación segura de credenciales temporales y hash BCRYPT.
+  - Implementación de `buscar()` en `UsuarioController` para búsquedas en tiempo real.
+  - Corrección del campo booleano `is_active` en `cambiarEstado` y `actualizar` de usuarios.
 
 ---
 
